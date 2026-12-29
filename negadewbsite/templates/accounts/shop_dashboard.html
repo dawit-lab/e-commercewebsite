@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Shop Dashboard | Negade{% endblock %}
+
+{% block content %}
+  <div class="container page-container">
+    <div class="page-heading flex-actions">
+      <div>
+        <h1>{{ shop.shop_name }}</h1>
+        <p class="text-muted">Approved shop &middot; manage the products you sell on Negade.</p>
+      </div>
+      <a href="{% url 'shop_product_new' %}" class="btn btn-primary">Add Product</a>
+    </div>
+
+    {% if products %}
+      <div class="panel-card table-wrap">
+        <table class="order-items-table">
+          <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Visible</th><th class="text-right">Actions</th></tr></thead>
+          <tbody>
+            {% for product in products %}
+              <tr>
+                <td><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></td>
+                <td>{{ product.category.name }}</td>
+                <td>${{ product.price }}</td>
+                <td>{{ product.stock }}</td>
+                <td>{% if product.is_active %}Active{% else %}Hidden{% endif %}</td>
+                <td class="text-right action-links">
+                  <a href="{% url 'shop_product_edit' product.id %}" class="btn btn-outline btn-sm">Edit</a>
+                  <form method="post" action="{% url 'shop_product_delete' product.id %}" class="inline-form">
+                    {% csrf_token %}<button type="submit" class="btn btn-light btn-sm danger-text">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No products yet</h3>
+        <p>Add your first product so buyers can find it and place orders.</p>
+        <a href="{% url 'shop_product_new' %}" class="btn btn-primary">Add Product</a>
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}

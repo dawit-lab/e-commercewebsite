@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Set Up Multi-Factor Authentication | Negade{% endblock %}
+
+{% block content %}
+  <div class="container auth-page">
+    <div class="auth-card auth-card-wide">
+      <div class="auth-header">
+        <div class="brand brand-auth"><span class="brand-mark">N</span></div>
+        <h2>Secure your account</h2>
+        <p>Negade requires multi-factor authentication (MFA) for every account.</p>
+      </div>
+
+      <div class="alert alert-info">
+        Choose how you want to verify your identity each time you sign in. You can
+        use a one-time code sent to your email (Gmail) or Google Authenticator.
+      </div>
+
+      <form method="post" class="auth-form" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+
+        <div class="mfa-method-list">
+          {% for radio in form.method %}
+            <label class="mfa-method-option">
+              {{ radio.tag }}
+              <span>
+                <strong>{{ radio.choice_label }}</strong>
+                {% if radio.value == 'email' %}
+                  <small>We email a 6-digit one-time code to <strong>{{ user.email }}</strong>.</small>
+                {% else %}
+                  <small>Scan a QR code once with Google Authenticator, then enter the rotating 6-digit code.</small>
+                {% endif %}
+              </span>
+            </label>
+          {% endfor %}
+          {% for error in form.method.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block mt-4">Continue</button>
+      </form>
+
+      <div class="auth-footer">
+        <span>Signed in as <strong>{{ user.username }}</strong></span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button type="submit" class="text-link logout-link">Sign out</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

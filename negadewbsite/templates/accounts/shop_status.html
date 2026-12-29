@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Shop Application Status | Negade{% endblock %}
+
+{% block content %}
+  <div class="container page-container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a><span>/</span><span>Shop Status</span>
+    </nav>
+    <div class="page-heading"><h1>{{ shop.shop_name }}</h1></div>
+
+    <div class="panel-card">
+      <div class="status-row">
+        <span>Application status</span>
+        <span class="status-badge status-{{ shop.status }}">{{ shop.get_status_display }}</span>
+      </div>
+      <div class="status-row"><span>Submitted on</span><span>{{ shop.created_at|date:"F j, Y, P" }}</span></div>
+      {% if shop.reviewed_at %}
+        <div class="status-row"><span>Reviewed on</span><span>{{ shop.reviewed_at|date:"F j, Y, P" }}</span></div>
+      {% endif %}
+      {% if shop.review_note %}
+        <div class="status-row"><span>Administrator note</span><span>{{ shop.review_note }}</span></div>
+      {% endif %}
+      <div class="summary-divider"></div>
+      <h3 class="card-title">Submitted documents</h3>
+      <ul class="details-list">
+        <li><strong>ID document:</strong> <a href="{{ shop.id_document.url }}" target="_blank" rel="noopener">View file</a></li>
+        <li><strong>Trade licence:</strong> <a href="{{ shop.trade_license.url }}" target="_blank" rel="noopener">View file</a></li>
+        {% if shop.other_document %}<li><strong>Other document:</strong> <a href="{{ shop.other_document.url }}" target="_blank" rel="noopener">View file</a></li>{% endif %}
+      </ul>
+      <div class="flex-actions">
+        {% if shop.is_approved %}
+          <a href="{% url 'shop_dashboard' %}" class="btn btn-primary">Manage My Products</a>
+        {% else %}
+          <span class="text-muted">You will be notified by email once an administrator reviews your documents.</span>
+        {% endif %}
+        <a href="{% url 'notifications_list' %}" class="btn btn-outline">View Notifications</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

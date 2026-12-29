@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Two-Factor Verification | Negade{% endblock %}
+
+{% block content %}
+  <div class="container auth-page">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="brand brand-auth"><span class="brand-mark">N</span></div>
+        <h2>Two-factor verification</h2>
+        {% if method == 'email' %}
+          <p>Enter the 6-digit code emailed to <strong>{{ user_email }}</strong>.</p>
+        {% else %}
+          <p>Enter the current 6-digit code from your Google Authenticator app.</p>
+        {% endif %}
+      </div>
+
+      <form method="post" class="auth-form" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          <div class="form-group">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-lg btn-block mt-3">Verify &amp; Continue</button>
+      </form>
+
+      {% if method == 'email' %}
+        <div class="auth-footer">
+          <span>Didn't receive the code?</span>
+          <form method="post" action="{% url 'mfa_resend' %}">{% csrf_token %}
+            <button type="submit" class="text-link logout-link">Resend code</button>
+          </form>
+        </div>
+      {% endif %}
+      <div class="auth-footer">
+        <span>Not you?</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button type="submit" class="text-link logout-link">Sign out</button>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

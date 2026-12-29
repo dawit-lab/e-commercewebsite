@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <rect width="600" height="600" rx="32" fill="#efe9e1"/>
+  <circle cx="300" cy="300" r="210" fill="#ffffff" opacity="0.6"/>
+  <!-- steam -->
+  <path d="M205 145 Q190 115 208 85" stroke="#c9beb2" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M240 130 Q225 100 243 70" stroke="#d8cfc4" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <!-- jebena body (traditional clay coffee pot) -->
+  <path d="M275 150 L195 122 L183 133 L268 192 Q232 245 232 320 Q232 430 340 430 Q448 430 448 320 Q448 245 412 192 L435 158 Z" fill="#3b2f2f"/>
+  <ellipse cx="340" cy="320" rx="95" ry="92" fill="#4a3b3b"/>
+  <!-- decorative white clay lines -->
+  <path d="M260 290 Q340 320 420 290" stroke="#f3e8d8" stroke-width="5" fill="none"/>
+  <path d="M258 308 Q340 338 422 308" stroke="#f3e8d8" stroke-width="4" fill="none"/>
+  <!-- spout highlight & handle -->
+  <path d="M412 205 Q468 185 470 245 Q472 295 440 315" stroke="#2c2222" stroke-width="16" fill="none" stroke-linecap="round"/>
+  <!-- small cups (sini) -->
+  <path d="M125 430 L195 430 L185 475 L135 475 Z" fill="#ffffff" stroke="#d5cdc4" stroke-width="3"/>
+  <path d="M129 444 L191 444" stroke="#d62828" stroke-width="5"/>
+  <ellipse cx="160" cy="478" rx="42" ry="9" fill="#d5cdc4"/>
+  <path d="M440 445 L510 445 L500 490 L450 490 Z" fill="#ffffff" stroke="#d5cdc4" stroke-width="3"/>
+  <path d="M444 459 L506 459" stroke="#2d6a4f" stroke-width="5"/>
+  <ellipse cx="475" cy="493" rx="42" ry="9" fill="#d5cdc4"/>
+</svg>

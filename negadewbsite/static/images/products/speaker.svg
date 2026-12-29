@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <rect width="600" height="600" rx="32" fill="#eaf4fb"/>
+  <circle cx="300" cy="310" r="205" fill="#ffffff" opacity="0.65"/>
+  <rect x="150" y="175" width="300" height="255" rx="58" fill="#1d3557"/>
+  <rect x="170" y="195" width="260" height="195" rx="40" fill="#2b4c7e"/>
+  <!-- speaker grille dots -->
+  <g fill="#1d3557">
+    <circle cx="215" cy="240" r="6"/><circle cx="245" cy="240" r="6"/><circle cx="275" cy="240" r="6"/><circle cx="305" cy="240" r="6"/><circle cx="335" cy="240" r="6"/><circle cx="365" cy="240" r="6"/>
+    <circle cx="215" cy="268" r="6"/><circle cx="245" cy="268" r="6"/><circle cx="275" cy="268" r="6"/><circle cx="305" cy="268" r="6"/><circle cx="335" cy="268" r="6"/><circle cx="365" cy="268" r="6"/>
+    <circle cx="215" cy="296" r="6"/><circle cx="245" cy="296" r="6"/><circle cx="275" cy="296" r="6"/><circle cx="305" cy="296" r="6"/><circle cx="335" cy="296" r="6"/><circle cx="365" cy="296" r="6"/>
+    <circle cx="215" cy="324" r="6"/><circle cx="245" cy="324" r="6"/><circle cx="275" cy="324" r="6"/><circle cx="305" cy="324" r="6"/><circle cx="335" cy="324" r="6"/><circle cx="365" cy="324" r="6"/>
+    <circle cx="215" cy="352" r="6"/><circle cx="245" cy="352" r="6"/><circle cx="275" cy="352" r="6"/><circle cx="305" cy="352" r="6"/><circle cx="335" cy="352" r="6"/><circle cx="365" cy="352" r="6"/>
+  </g>
+  <rect x="240" y="405" width="120" height="8" rx="4" fill="#48cae4"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <pattern id="weave" width="24" height="16" patternUnits="userSpaceOnUse">
+      <rect width="24" height="16" fill="#e8c48c"/>
+      <path d="M0 8 H24" stroke="#c99e5f" stroke-width="3"/>
+      <path d="M12 0 V8 M0 8 V16" stroke="#b58747" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="600" rx="32" fill="#fdf6ec"/>
+  <circle cx="300" cy="310" r="205" fill="#ffffff" opacity="0.6"/>
+  <!-- conical mesob body -->
+  <path d="M105 275 L495 275 L365 470 Q300 490 235 470 Z" fill="url(#weave)"/>
+  <!-- colorful woven bands -->
+  <path d="M118 292 L482 292 L462 320 L138 320 Z" fill="#1d3557"/>
+  <path d="M145 332 L455 332 L432 362 L168 362 Z" fill="#c1121f"/>
+  <path d="M180 375 L420 375 L400 402 L200 402 Z" fill="#2d6a4f"/>
+  <!-- geometric diamonds on red band -->
+  <g fill="#ffffff">
+    <polygon points="220,338 232,347 220,356 208,347"/>
+    <polygon points="275,338 287,347 275,356 263,347"/>
+    <polygon points="330,338 342,347 330,356 318,347"/>
+    <polygon points="385,338 397,347 385,356 373,347"/>
+  </g>
+  <!-- lid / rim -->
+  <ellipse cx="300" cy="268" rx="198" ry="46" fill="#d9a960"/>
+  <ellipse cx="300" cy="262" rx="198" ry="44" fill="#f2d8a7" stroke="#c1121f" stroke-width="10"/>
+  <ellipse cx="300" cy="262" rx="158" ry="31" fill="#e6bd79"/>
+  <ellipse cx="300" cy="262" rx="125" ry="23" fill="#1d3557" opacity="0.85"/>
+  <ellipse cx="300" cy="262" rx="85" ry="15" fill="#f2d8a7"/>
+</svg>

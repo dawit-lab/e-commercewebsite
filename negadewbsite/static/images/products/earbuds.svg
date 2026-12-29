@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <rect width="600" height="600" rx="32" fill="#f1effc"/>
+  <circle cx="300" cy="310" r="205" fill="#ffffff" opacity="0.7"/>
+  <!-- charging case -->
+  <rect x="165" y="275" width="270" height="190" rx="58" fill="#ffffff" stroke="#e2e8f0" stroke-width="4"/>
+  <line x1="170" y1="335" x2="430" y2="335" stroke="#e2e8f0" stroke-width="4"/>
+  <circle cx="300" cy="382" r="8" fill="#22c55e"/>
+  <!-- earbuds -->
+  <g>
+    <circle cx="235" cy="200" r="44" fill="#ffffff" stroke="#e2e8f0" stroke-width="4"/>
+    <ellipse cx="200" cy="185" rx="18" ry="14" fill="#cbd5e1"/>
+    <rect x="226" y="230" width="22" height="82" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="3"/>
+  </g>
+  <g>
+    <circle cx="365" cy="200" r="44" fill="#ffffff" stroke="#e2e8f0" stroke-width="4"/>
+    <ellipse cx="400" cy="185" rx="18" ry="14" fill="#cbd5e1"/>
+    <rect x="352" y="230" width="22" height="82" rx="11" fill="#ffffff" stroke="#e2e8f0" stroke-width="3"/>
+  </g>
+</svg>

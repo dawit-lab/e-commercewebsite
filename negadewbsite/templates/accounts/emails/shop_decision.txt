@@ -1,0 +1,7 @@
+Hello {{ user.first_name|default:user.username }},
+
+{{ message }}
+
+{% if shop.status == 'approved' %}You can now sign in and manage your products at /shops/dashboard/.{% else %}You may correct your documents and contact the administrator if you believe this was a mistake.{% endif %}
+
+— Negade Administration

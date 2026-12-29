@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <rect width="600" height="600" rx="32" fill="#fff1eb"/>
+  <circle cx="300" cy="310" r="205" fill="#ffffff" opacity="0.6"/>
+  <!-- back jar -->
+  <rect x="165" y="150" width="120" height="32" rx="8" fill="#5c4033"/>
+  <rect x="155" y="180" width="140" height="260" rx="22" fill="#f2d7b6" stroke="#e0bfa0" stroke-width="3"/>
+  <rect x="155" y="225" width="140" height="215" rx="18" fill="#c82a1d"/>
+  <rect x="165" y="265" width="120" height="85" rx="8" fill="#fff8f0"/>
+  <text x="225" y="316" text-anchor="middle" font-family="Georgia, serif" font-size="20" font-weight="bold" fill="#a61c12">BERBERE</text>
+  <!-- front spice bowl -->
+  <ellipse cx="370" cy="355" rx="105" ry="45" fill="#9c1c12"/>
+  <ellipse cx="370" cy="345" rx="100" ry="42" fill="#d62f20"/>
+  <ellipse cx="370" cy="340" rx="78" ry="30" fill="#e0452d"/>
+  <path d="M262 350 Q370 445 478 350 L470 415 Q370 500 270 415 Z" fill="#ffffff"/>
+  <path d="M268 372 Q370 460 472 372" stroke="#e9b44c" stroke-width="6" fill="none"/>
+  <!-- chili peppers -->
+  <path d="M95 470 Q140 420 195 458 Q155 495 95 470 Z" fill="#c1121f"/>
+  <path d="M185 455 Q196 445 205 448" stroke="#2d6a4f" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M405 490 Q455 450 512 472 Q470 512 405 490 Z" fill="#a61c12"/>
+  <path d="M502 470 Q512 460 520 464" stroke="#2d6a4f" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>

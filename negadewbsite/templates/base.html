@@ -1,0 +1,237 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Negade — Shop Coffee, Clothing, Crafts & More{% endblock %}</title>
+  <meta name="description" content="Negade online marketplace — Ethiopian coffee and spices, handwoven clothing, leather goods, electronics and more.">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <!-- Announcement bar -->
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span class="topbar-promo">{% include 'store/partials/icon.html' with name='truck' %} Free shipping on orders over $100</span>
+      <div class="topbar-links">
+        {% if user.is_authenticated %}
+          <a href="{% url 'order_history' %}">My Orders</a>
+          <span class="topbar-divider">|</span>
+          <a href="{% url 'shop_register' %}">Register Your Shop</a>
+          {% if user.is_superuser or user.is_staff %}
+            <span class="topbar-divider">|</span>
+            <a href="{% url 'control_panel' %}">Admin Control Panel</a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'login' %}">Track / My Orders</a>
+          <span class="topbar-divider">|</span>
+          <a href="{% url 'shop_register' %}">Sell With Us</a>
+        {% endif %}
+        <span class="topbar-divider">|</span>
+        <a href="{% url 'product_list' %}">Browse Shop</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main header -->
+  <header class="site-header">
+    <div class="container header-main">
+      <button type="button" class="icon-btn mobile-menu-btn" data-mobile-toggle aria-label="Toggle navigation menu">
+        {% include 'store/partials/icon.html' with name='menu' %}
+      </button>
+
+      <a href="{% url 'home' %}" class="brand">
+        <span class="brand-mark">N</span>
+        <span class="brand-text">Negade<span class="brand-dot">.</span></span>
+      </a>
+
+      <!-- Category dropdown -->
+      <div class="dropdown category-dropdown">
+        <button type="button" class="btn btn-category dropdown-toggle" data-dropdown-toggle aria-expanded="false">
+          {% include 'store/partials/icon.html' with name='grid' %}
+          <span>Categories</span>
+          {% include 'store/partials/icon.html' with name='chevron-down' %}
+        </button>
+        <div class="dropdown-menu category-dropdown-menu" data-dropdown-menu>
+          <a href="{% url 'product_list' %}" class="dropdown-item category-all-item">
+            {% include 'store/partials/icon.html' with name='grid' %}
+            <span>All Products</span>
+          </a>
+          <div class="dropdown-divider"></div>
+          {% for category in nav_categories %}
+            <a href="{{ category.get_absolute_url }}" class="dropdown-item">
+              {% include 'store/partials/category_icon.html' with icon=category.icon %}
+              <span>{{ category.name }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Search -->
+      <form action="{% url 'product_list' %}" method="get" class="header-search" role="search">
+        <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search products, coffee, bags, electronics..." aria-label="Search products">
+        {% if request.GET.category %}
+          <input type="hidden" name="category" value="{{ request.GET.category }}">
+        {% endif %}
+        <button type="submit" class="search-submit" aria-label="Submit search">
+          {% include 'store/partials/icon.html' with name='search' %}
+          <span>Search</span>
+        </button>
+      </form>
+
+      <!-- Auth & Cart -->
+      <div class="header-actions">
+        {% if user.is_authenticated %}
+          <div class="dropdown account-dropdown">
+            <button type="button" class="header-action-btn dropdown-toggle" data-dropdown-toggle aria-expanded="false">
+              {% include 'store/partials/icon.html' with name='user' %}
+              <span class="header-action-text">
+                <small>Hello,</small>
+                <strong>{{ user.first_name|default:user.username }}</strong>
+              </span>
+            </button>
+            <div class="dropdown-menu account-dropdown-menu" data-dropdown-menu>
+              <div class="dropdown-header">Signed in as <strong>{{ user.username }}</strong></div>
+              <div class="dropdown-divider"></div>
+              <a href="{% url 'order_history' %}" class="dropdown-item">My Orders</a>
+              <a href="{% url 'notifications_list' %}" class="dropdown-item">
+                Notifications{% if unread_notifications %} <span class="notif-count">{{ unread_notifications }}</span>{% endif %}
+              </a>
+              {% if user.shop %}
+                <a href="{% url 'shop_status' %}" class="dropdown-item">My Shop</a>
+              {% else %}
+                <a href="{% url 'shop_register' %}" class="dropdown-item">Register Shop</a>
+              {% endif %}
+              {% if user.mfa_profile.is_enabled %}
+                <span class="dropdown-item dropdown-note">MFA: {{ user.mfa_profile.get_method_display }}</span>
+              {% else %}
+                <a href="{% url 'mfa_setup' %}" class="dropdown-item">Set Up MFA</a>
+              {% endif %}
+              {% if user.is_superuser or user.is_staff %}
+                <div class="dropdown-divider"></div>
+                <a href="{% url 'control_panel' %}" class="dropdown-item">Admin Control Panel</a>
+                <a href="/admin/" class="dropdown-item">Full Admin (All CRUD)</a>
+              {% endif %}
+              <div class="dropdown-divider"></div>
+              <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item dropdown-button">Log out</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <a href="{% url 'login' %}" class="header-action-btn auth-link">
+            {% include 'store/partials/icon.html' with name='user' %}
+            <span class="header-action-text">
+              <small>Hello, sign in</small>
+              <strong>Account</strong>
+            </span>
+          </a>
+          <a href="{% url 'register' %}" class="btn btn-outline btn-sm header-register-btn">Register</a>
+        {% endif %}
+
+        <a href="{% url 'cart_detail' %}" class="header-action-btn cart-btn" aria-label="Shopping cart">
+          <span class="cart-icon-wrap">
+            {% include 'store/partials/icon.html' with name='cart' %}
+            <span class="cart-count-badge">{{ cart_item_count }}</span>
+          </span>
+          <span class="header-action-text">
+            <small>Cart</small>
+            <strong>{{ cart_item_count }} item{{ cart_item_count|pluralize }}</strong>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Category navigation bar -->
+    <nav class="category-nav" data-mobile-menu aria-label="Category navigation">
+      <div class="container category-nav-inner">
+        <a href="{% url 'home' %}" class="category-nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a>
+        <a href="{% url 'product_list' %}" class="category-nav-link {% if request.resolver_match.url_name == 'product_list' and not request.GET.featured and not request.GET.category and not request.GET.q %}active{% endif %}">All Products</a>
+        <a href="{% url 'product_list' %}?featured=1" class="category-nav-link category-nav-featured {% if request.GET.featured %}active{% endif %}">
+          {% include 'store/partials/icon.html' with name='sparkles' %} Featured
+        </a>
+        <span class="category-nav-separator"></span>
+        {% for category in nav_categories %}
+          <a href="{{ category.get_absolute_url }}" class="category-nav-link {% if request.resolver_match.kwargs.slug == category.slug %}active{% endif %}">{{ category.name }}</a>
+        {% endfor %}
+        <div class="category-nav-mobile-auth">
+          {% if not user.is_authenticated %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Register</a>
+          {% else %}
+            <a href="{% url 'order_history' %}">My Orders</a>
+          {% endif %}
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Flash messages -->
+  {% if messages %}
+    <div class="container messages-container" aria-live="polite">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible" role="alert">
+          <span>{{ message }}</span>
+          <button type="button" class="alert-close" data-dismiss-alert aria-label="Close">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <div class="brand brand-footer">
+          <span class="brand-mark">N</span>
+          <span class="brand-text">Negade<span class="brand-dot">.</span></span>
+        </div>
+        <p>Your trusted online marketplace for authentic Ethiopian coffee, spices, handwoven clothing, leather goods, electronics, and more.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Shop Categories</h4>
+        <ul>
+          {% for category in nav_categories %}
+            <li><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Customer Service</h4>
+        <ul>
+          <li><a href="{% url 'cart_detail' %}">Shopping Cart</a></li>
+          <li><a href="{% url 'product_list' %}">All Products</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'order_history' %}">Order History</a></li>
+          {% else %}
+            <li><a href="{% url 'login' %}">Sign In</a></li>
+            <li><a href="{% url 'register' %}">Create Account</a></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Why Shop With Us</h4>
+        <ul class="footer-perks">
+          <li>{% include 'store/partials/icon.html' with name='truck' %} Fast & reliable delivery</li>
+          <li>{% include 'store/partials/icon.html' with name='shield' %} Secure checkout</li>
+          <li>{% include 'store/partials/icon.html' with name='refresh' %} 30-day easy returns</li>
+          <li>{% include 'store/partials/icon.html' with name='headset' %} Friendly customer support</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <span>&copy; {% now 'Y' %} Negade. All rights reserved.</span>
+        <span>Built with Django</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

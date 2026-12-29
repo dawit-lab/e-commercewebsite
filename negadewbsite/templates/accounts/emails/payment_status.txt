@@ -1,0 +1,7 @@
+Hello {{ user.first_name|default:user.username }},
+
+{{ message }}
+
+View your order: {{ link }}
+
+— Negade Administration

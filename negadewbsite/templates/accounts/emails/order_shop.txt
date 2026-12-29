@@ -1,0 +1,13 @@
+Hello {{ user.first_name|default:user.username }},
+
+{{ message }}
+
+Order details:
+{{ link }}
+Buyer: {{ order.full_name }} ({{ order.phone }})
+Delivery location: {{ order.location }}, {{ order.city }}
+Payment method: {{ order.payment.get_method_display }}
+
+Please prepare the items for delivery. The administrator will confirm payment before dispatch.
+
+— Negade Marketplace

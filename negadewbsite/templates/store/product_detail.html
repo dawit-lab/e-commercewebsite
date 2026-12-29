@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} | Negade{% endblock %}
+
+{% block content %}
+  <div class="container page-container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span>/</span>
+      <a href="{% url 'product_list' %}">Shop</a>
+      <span>/</span>
+      <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+      <span>/</span>
+      <span>{{ product.name|truncatechars:35 }}</span>
+    </nav>
+
+    <div class="product-detail-layout">
+      <div class="product-detail-media">
+        <div class="product-detail-image-box">
+          <img src="{{ product.image_url }}" alt="{{ product.name }}">
+          {% if product.discount_percent %}
+            <span class="badge badge-sale detail-badge">Save {{ product.discount_percent }}%</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="product-detail-info">
+        <div class="detail-badges-row">
+          <a href="{{ product.category.get_absolute_url }}" class="badge badge-category">{{ product.category.name }}</a>
+          {% if product.is_featured %}
+            <span class="badge badge-featured">Featured Product</span>
+          {% endif %}
+          {% if not product.is_active %}
+            <span class="badge badge-out">Hidden (Admin View)</span>
+          {% endif %}
+          {% if product.shop %}
+            <span class="badge badge-category">Sold by {{ product.shop.shop_name }}</span>
+          {% endif %}
+        </div>
+        {% if is_admin %}
+          <div class="admin-toolbar">
+            <a href="/admin/store/product/{{ product.id }}/change/" class="btn btn-outline btn-sm">Edit Product</a>
+            <a href="/admin/store/product/{{ product.id }}/delete/" class="btn btn-light btn-sm danger-text">Delete Product</a>
+            <a href="{% url 'control_panel' %}" class="btn btn-outline btn-sm">Control Panel</a>
+          </div>
+        {% endif %}
+
+        <h1 class="detail-title">{{ product.name }}</h1>
+
+        <div class="detail-rating">
+          <span class="product-rating">
+            {% for i in '12345' %}{% include 'store/partials/icon.html' with name='star' %}{% endfor %}
+          </span>
+          <span class="text-muted">4.8 · Customer favorite</span>
+        </div>
+
+        <div class="detail-price-row">
+          <span class="detail-price">${{ product.price }}</span>
+          {% if product.compare_at_price %}
+            <span class="detail-compare-price">${{ product.compare_at_price }}</span>
+            <span class="detail-savings">You save ${{ product.compare_at_price|floatformat:2 }}</span>
+          {% endif %}
+        </div>
+
+        <p class="detail-short-desc">{{ product.short_description }}</p>
+
+        <div class="stock-status {% if product.in_stock %}in-stock{% else %}out-of-stock{% endif %}">
+          <span class="status-dot"></span>
+          {% if product.in_stock %}
+            In Stock ({{ product.stock }} available)
+          {% else %}
+            Out of Stock
+          {% endif %}
+        </div>
+
+        {% if product.in_stock %}
+          <form method="post" action="{% url 'cart_add' product.id %}" class="detail-cart-form">
+            {% csrf_token %}
+            <div class="quantity-row">
+              <label for="detail-qty">Quantity</label>
+              <div class="qty-control">
+                <button type="button" class="qty-btn" data-qty-minus aria-label="Decrease quantity">&minus;</button>
+                <input type="number" id="detail-qty" name="quantity" value="1" min="1" max="{{ product.stock }}" class="qty-input">
+                <button type="button" class="qty-btn" data-qty-plus aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+            <div class="detail-action-buttons">
+              <button type="submit" class="btn btn-primary btn-lg">
+                {% include 'store/partials/icon.html' with name='cart' %} Add to Cart
+              </button>
+              <button type="submit" name="buy_now" value="1" class="btn btn-secondary btn-lg">Buy Now</button>
+            </div>
+          </form>
+        {% endif %}
+
+        <div class="detail-perks">
+          <div class="detail-perk">{% include 'store/partials/icon.html' with name='truck' %} <span>Free delivery on orders over $100</span></div>
+          <div class="detail-perk">{% include 'store/partials/icon.html' with name='shield' %} <span>100% genuine product guarantee</span></div>
+          <div class="detail-perk">{% include 'store/partials/icon.html' with name='refresh' %} <span>30-day hassle-free returns</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-tabs-card">
+      <h3>Product Description</h3>
+      <p>{{ product.description|default:product.short_description|linebreaksbr }}</p>
+    </div>
+
+    {% if related_products %}
+      <section class="section related-section">
+        <div class="section-header">
+          <h2 class="section-title">You May Also Like</h2>
+          <a href="{{ product.category.get_absolute_url }}" class="section-link">More in {{ product.category.name }} {% include 'store/partials/icon.html' with name='arrow-right' %}</a>
+        </div>
+        <div class="product-grid">
+          {% for product in related_products %}
+            {% include 'store/partials/product_card.html' with product=product %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

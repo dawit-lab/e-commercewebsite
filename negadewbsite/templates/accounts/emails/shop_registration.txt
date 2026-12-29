@@ -1,0 +1,16 @@
+A new shop has registered and is awaiting administrator approval.
+
+{{ message }}
+
+Shop: {{ shop.shop_name }}
+Owner: {{ shop.owner.get_full_name|default:shop.owner.username }} ({{ shop.owner.email }})
+Business type: {{ shop.business_type|default:'Not specified' }}
+Location: {{ shop.address }}, {{ shop.city }}, {{ shop.country }}
+Phone: {{ shop.phone }}
+ID document: {% if shop.id_document %}{{ shop.id_document.url }}{% else %}MISSING{% endif %}
+Trade licence: {% if shop.trade_license %}{{ shop.trade_license.url }}{% else %}MISSING{% endif %}
+{% if shop.other_document %}Other document: {{ shop.other_document.url }}{% endif %}
+
+Review and approve/reject here: {{ link }}
+
+— Negade Marketplace

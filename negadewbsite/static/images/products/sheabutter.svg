@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <rect width="600" height="600" rx="32" fill="#f7f3e8"/>
+  <circle cx="300" cy="310" r="205" fill="#ffffff" opacity="0.65"/>
+  <!-- oil bottle -->
+  <rect x="355" y="135" width="44" height="40" rx="5" fill="#1b4332"/>
+  <rect x="365" y="172" width="24" height="30" fill="#b08954"/>
+  <path d="M345 205 Q345 190 360 190 L395 190 Q410 190 410 205 L430 235 L430 465 Q430 480 415 480 L340 480 Q325 480 325 465 L325 235 Z" fill="#c68b2c" opacity="0.85"/>
+  <rect x="338" y="290" width="79" height="120" rx="8" fill="#fffdf5"/>
+  <text x="377" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="16" font-weight="bold" fill="#1b4332">ARGAN</text>
+  <text x="377" y="364" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#6c757d">OIL</text>
+  <!-- shea butter jar -->
+  <rect x="140" y="235" width="165" height="36" rx="8" fill="#2d6a4f"/>
+  <rect x="130" y="270" width="185" height="205" rx="28" fill="#fefae0" stroke="#e9edc9" stroke-width="4"/>
+  <rect x="142" y="305" width="161" height="135" rx="12" fill="#2d6a4f"/>
+  <text x="222" y="355" text-anchor="middle" font-family="Georgia, serif" font-size="23" font-weight="bold" fill="#fefae0">SHEA</text>
+  <text x="222" y="388" text-anchor="middle" font-family="sans-serif" font-size="18" letter-spacing="2" fill="#e9edc9">BUTTER</text>
+  <!-- leaf accent -->
+  <path d="M210 425 Q222 402 235 425 Q222 435 210 425 Z" fill="#a7c957"/>
+</svg>

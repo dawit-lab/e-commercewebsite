@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="leather" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9c5a2e"/><stop offset="1" stop-color="#6f3c18"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" rx="32" fill="#f3ece4"/>
+  <circle cx="300" cy="320" r="210" fill="#ffffff" opacity="0.6"/>
+  <!-- handle -->
+  <path d="M225 195 Q225 115 300 115 Q375 115 375 195" stroke="#5c3114" stroke-width="20" fill="none" stroke-linecap="round"/>
+  <!-- body -->
+  <rect x="120" y="190" width="360" height="275" rx="28" fill="url(#leather)"/>
+  <!-- flap -->
+  <path d="M120 215 Q120 190 145 190 L455 190 Q480 190 480 215 L480 310 Q300 365 120 310 Z" fill="#b56b3a"/>
+  <path d="M135 308 Q300 360 465 308" stroke="#7d4720" stroke-width="4" fill="none"/>
+  <!-- straps & buckles -->
+  <rect x="188" y="290" width="30" height="125" rx="6" fill="#6f3c18"/>
+  <rect x="188" y="335" width="30" height="34" rx="5" fill="#e9c46a"/>
+  <rect x="195" y="342" width="16" height="20" rx="3" fill="#6f3c18"/>
+  <rect x="382" y="290" width="30" height="125" rx="6" fill="#6f3c18"/>
+  <rect x="382" y="335" width="30" height="34" rx="5" fill="#e9c46a"/>
+  <rect x="389" y="342" width="16" height="20" rx="3" fill="#6f3c18"/>
+</svg>

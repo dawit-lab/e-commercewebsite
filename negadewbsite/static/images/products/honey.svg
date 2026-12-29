@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="honeyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffbf00"/><stop offset="1" stop-color="#e08500"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" rx="32" fill="#fff8dc"/>
+  <circle cx="300" cy="310" r="205" fill="#ffffff" opacity="0.55"/>
+  <!-- jar lid -->
+  <rect x="195" y="130" width="210" height="46" rx="10" fill="#b07d2b"/>
+  <rect x="205" y="138" width="190" height="10" rx="5" fill="#d9a441"/>
+  <!-- jar -->
+  <rect x="175" y="176" width="250" height="295" rx="38" fill="#ffe08a" stroke="#e6b94a" stroke-width="4"/>
+  <rect x="183" y="200" width="234" height="263" rx="30" fill="url(#honeyG)"/>
+  <!-- highlight -->
+  <rect x="198" y="215" width="22" height="190" rx="11" fill="#ffffff" opacity="0.4"/>
+  <!-- label -->
+  <rect x="210" y="275" width="180" height="105" rx="14" fill="#fffdf5"/>
+  <text x="300" y="320" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-weight="bold" fill="#8d4b00">PURE</text>
+  <text x="300" y="355" text-anchor="middle" font-family="sans-serif" font-size="20" letter-spacing="4" fill="#b36b00">HONEY</text>
+  <!-- honey dipper -->
+  <g transform="rotate(32 445 190)">
+    <rect x="438" y="60" width="14" height="195" rx="7" fill="#8d5b34"/>
+    <rect x="420" y="235" width="50" height="62" rx="12" fill="#a66b3d"/>
+    <rect x="420" y="246" width="50" height="6" fill="#7c4d26"/>
+    <rect x="420" y="262" width="50" height="6" fill="#7c4d26"/>
+    <rect x="420" y="278" width="50" height="6" fill="#7c4d26"/>
+  </g>
+  <!-- hexagon accents -->
+  <polygon points="465,435 482,445 482,465 465,475 448,465 448,445" fill="#ffb703" opacity="0.8"/>
+  <polygon points="495,455 512,465 512,485 495,495 478,485 478,465" fill="#ffb703" opacity="0.6"/>
+</svg>

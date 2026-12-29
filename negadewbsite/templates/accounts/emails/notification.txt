@@ -1,0 +1,6 @@
+Negade Marketplace — {{ title }}
+
+{{ message }}
+{% if link %}Open: {{ link }}{% endif %}
+
+— Negade Administration

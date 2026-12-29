@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Administrator Control Panel | Negade{% endblock %}
+
+{% block content %}
+  <div class="container page-container">
+    <div class="page-heading">
+      <h1>Administrator Control Panel</h1>
+      <p class="text-muted">Full control over shops, documents, orders, payments, products, users, and notifications.</p>
+    </div>
+
+    <div class="admin-toolbar">
+      <a href="/admin/" class="btn btn-primary">Open Full Django Admin (All CRUD)</a>
+      <a href="{% url 'notifications_list' %}" class="btn btn-outline">Notifications{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</a>
+      <a href="{% url 'order_history' %}" class="btn btn-outline">All Orders</a>
+      <a href="{% url 'product_list' %}" class="btn btn-outline">All Products</a>
+    </div>
+
+    <div class="panel-card">
+      <h2 class="card-title">Shop approvals ({{ pending_shops|length }} pending)</h2>
+      <p class="text-muted">Administrator alerts are sent to: {{ admin_emails|join:', '|default:'No admin emails configured' }}</p>
+      {% if pending_shops %}
+        <div class="admin-list">
+          {% for shop in pending_shops %}
+            <div class="admin-item">
+              <div>
+                <h3>{{ shop.shop_name }}</h3>
+                <p>Owner: <strong>{{ shop.owner.username }}</strong> ({{ shop.owner.email }}) &middot; {{ shop.city }}, {{ shop.country }} &middot; {{ shop.phone }}</p>
+                <p class="form-help">Documents:
+                  <a href="{{ shop.id_document.url }}" target="_blank" rel="noopener">ID</a> &middot;
+                  <a href="{{ shop.trade_license.url }}" target="_blank" rel="noopener">Trade licence</a>
+                  {% if shop.other_document %}&middot; <a href="{{ shop.other_document.url }}" target="_blank" rel="noopener">Other</a>{% endif %}
+                </p>
+              </div>
+              <form method="post" action="{% url 'shop_review' shop.id %}" class="review-form">
+                {% csrf_token %}
+                <textarea name="review_note" rows="2" class="form-control" placeholder="Note to shop owner (optional)"></textarea>
+                <div class="action-links mt-3">
+                  <button type="submit" name="decision" value="approved" class="btn btn-primary btn-sm">Approve</button>
+                  <button type="submit" name="decision" value="rejected" class="btn btn-light btn-sm danger-text">Reject</button>
+                  <a href="/admin/accounts/shop/{{ shop.id }}/change/" class="btn btn-outline btn-sm">Inspect</a>
+                </div>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted">No pending shop applications.</p>
+      {% endif %}
+    </div>
+
+    <div class="panel-card mt-4">
+      <h2 class="card-title">Bank / Telebirr payments awaiting verification ({{ pending_payments|length }})</h2>
+      {% if pending_payments %}
+        <div class="table-wrap">
+          <table class="order-items-table">
+            <thead><tr><th>Order</th><th>Buyer</th><th>Method</th><th>Reference</th><th>Total</th><th class="text-right">Action</th></tr></thead>
+            <tbody>
+              {% for order in pending_payments %}
+                <tr>
+                  <td><a href="{% url 'order_detail' order.id %}">#{{ order.id }}</a></td>
+                  <td>{{ order.full_name }}</td>
+                  <td>{{ order.payment.get_method_display }}</td>
+                  <td>{{ order.payment.reference|default:'—' }}</td>
+                  <td>${{ order.total_amount }}</td>
+                  <td class="text-right action-links">
+                    <form method="post" action="{% url 'payment_review' order.id %}" class="inline-form">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button type="submit" name="decision" value="verified" class="btn btn-primary btn-sm">Verify</button>
+                      <button type="submit" name="decision" value="rejected" class="btn btn-light btn-sm danger-text">Reject</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted">No payments waiting for verification.</p>
+      {% endif %}
+    </div>
+
+    <div class="panel-card mt-4">
+      <h2 class="card-title">Recent orders</h2>
+      {% if recent_orders %}
+        <div class="table-wrap">
+          <table class="order-items-table">
+            <thead><tr><th>Order</th><th>Buyer</th><th>Location</th><th>Total</th><th>Status</th><th>Update status</th></tr></thead>
+            <tbody>
+              {% for order in recent_orders %}
+                <tr>
+                  <td><a href="{% url 'order_detail' order.id %}">#{{ order.id }}</a></td>
+                  <td>{{ order.full_name }}</td>
+                  <td>{{ order.location }}, {{ order.city }}</td>
+                  <td>${{ order.total_amount }}</td>
+                  <td><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                  <td>
+                    <form method="post" action="{% url 'order_status_update' order.id %}" class="inline-form">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <select name="status" class="form-control form-control-sm">
+                        {% for value, label in order.STATUS_CHOICES %}
+                          <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-outline btn-sm">Save</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted">No orders yet.</p>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

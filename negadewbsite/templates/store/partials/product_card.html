@@ -1,0 +1,46 @@
+<article class="product-card">
+  <div class="product-card-media">
+    <a href="{{ product.get_absolute_url }}" class="product-image-link">
+      <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+    </a>
+    <div class="product-badges">
+      {% if product.discount_percent %}
+        <span class="badge badge-sale">-{{ product.discount_percent }}%</span>
+      {% endif %}
+      {% if product.is_featured %}
+        <span class="badge badge-featured">Featured</span>
+      {% endif %}
+      {% if not product.in_stock %}
+        <span class="badge badge-out">Out of stock</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="product-card-body">
+    <a href="{% if product.category %}{{ product.category.get_absolute_url }}{% else %}#{% endif %}" class="product-category">{{ product.category.name }}</a>
+    <h3 class="product-title"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+    <div class="product-rating" aria-label="Rated 4.8 out of 5">
+      {% for i in '12345' %}{% include 'store/partials/icon.html' with name='star' %}{% endfor %}
+      <span>(4.8)</span>
+    </div>
+    <div class="product-price-row">
+      <span class="product-price">${{ product.price }}</span>
+      {% if product.compare_at_price %}
+        <span class="product-compare-price">${{ product.compare_at_price }}</span>
+      {% endif %}
+    </div>
+    <div class="product-actions">
+      {% if product.in_stock %}
+        <form method="post" action="{% url 'cart_add' product.id %}" class="add-to-cart-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="btn btn-primary btn-block btn-sm">
+            {% include 'store/partials/icon.html' with name='cart' %}
+            Add to Cart
+          </button>
+        </form>
+      {% else %}
+        <button class="btn btn-outline btn-block btn-sm" disabled>Out of Stock</button>
+      {% endif %}
+    </div>
+  </div>
+</article>

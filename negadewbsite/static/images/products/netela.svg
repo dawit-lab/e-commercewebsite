@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <rect width="600" height="600" rx="32" fill="#f6f0e6"/>
+  <circle cx="300" cy="300" r="205" fill="#ffffff" opacity="0.6"/>
+  <!-- draped shawl -->
+  <path d="M165 150 L435 150 L470 440 Q300 480 130 440 Z" fill="#fffef9" stroke="#e8e0d0" stroke-width="3"/>
+  <path d="M300 150 L285 452" stroke="#efe7d8" stroke-width="8"/>
+  <!-- gold tibeb bands -->
+  <path d="M145 370 Q300 400 455 370 L458 388 Q300 418 142 388 Z" fill="#d4af37"/>
+  <path d="M138 396 Q300 426 462 396 L464 408 Q300 438 136 408 Z" fill="#b8860b"/>
+  <path d="M172 150 L138 430" stroke="#d4af37" stroke-width="6" opacity="0.8"/>
+  <path d="M428 150 L462 430" stroke="#d4af37" stroke-width="6" opacity="0.8"/>
+</svg>

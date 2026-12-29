@@ -1,0 +1,13 @@
+Hello {{ user.first_name|default:user.username }},
+
+{{ message }}
+
+Order #{{ order.id }} — Total: ${{ order.total_amount }}
+Delivery location: {{ order.location }}, {{ order.city }}
+
+Complete your {{ order.payment.get_method_display }} transfer and add the transaction
+reference on your order page so we can verify it.
+
+View your order: {{ link }}
+
+Thank you for shopping with Negade!

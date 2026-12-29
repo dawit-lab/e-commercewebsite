@@ -1,0 +1,12 @@
+New order received on Negade Marketplace.
+
+{{ message }}
+Buyer: {{ order.full_name }} <{{ order.email }}> ({{ order.phone }})
+Delivery address: {{ order.address }}, {{ order.location }}, {{ order.city }}{% if order.region %}, {{ order.region }}{% endif %}
+Payment method: {{ order.payment.get_method_display }}
+Payment reference: {{ order.payment.reference|default:'Not provided yet' }}
+
+Review the order in the admin panel: {{ link }}
+Verify the bank/Telebirr payment under Control Panel > Payments.
+
+— Negade Marketplace

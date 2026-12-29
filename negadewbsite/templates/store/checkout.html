@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout | Negade{% endblock %}
+
+{% block content %}
+  <div class="container page-container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'home' %}">Home</a>
+      <span>/</span>
+      <a href="{% url 'cart_detail' %}">Cart</a>
+      <span>/</span>
+      <span>Checkout</span>
+    </nav>
+
+    <div class="page-heading">
+      <h1>Checkout</h1>
+      <p class="text-muted">Give your delivery location and choose bank or Telebirr payment.</p>
+    </div>
+
+    <form method="post" class="checkout-layout" novalidate>
+      {% csrf_token %}
+      <div class="checkout-form-card">
+        <h3 class="card-title">Delivery Information &amp; Location</h3>
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% if payment_form.non_field_errors %}<div class="alert alert-danger">{{ payment_form.non_field_errors }}</div>{% endif %}
+        <div class="form-grid">
+          {% for field in form %}
+            <div class="form-group {% if field.name == 'address' or field.name == 'location' or field.name == 'notes' %}form-group-full{% endif %}">
+              <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}{% if field.field.required %} *{% endif %}</label>
+              <div class="location-field-wrap">
+                {{ field }}
+                {% if field.name == 'location' %}
+                  <button type="button" class="btn btn-outline btn-sm geo-btn" id="use-my-location">Use my current location</button>
+                {% endif %}
+              </div>
+              {% if field.help_text %}<small class="form-help">{{ field.help_text }}</small>{% endif %}
+              {% for error in field.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="summary-divider"></div>
+        <h3 class="card-title">Payment — Bank or Telebirr</h3>
+        <div class="alert alert-info payment-instructions">
+          <strong>Transfer the order total (${{ grand_total }}) using one of the options below.</strong>
+          <ul class="details-list">
+            <li><strong>Bank:</strong> {{ bank_name }} &middot; {{ bank_account_name }} &middot; Account {{ bank_account_number }}</li>
+            <li><strong>Telebirr:</strong> {{ telebirr_name }} &middot; {{ telebirr_number }}</li>
+          </ul>
+          After transferring, select the method and enter your transaction reference. An administrator
+          will verify the payment and notify you and the shop.
+        </div>
+        <div class="form-grid">
+          <div class="form-group form-group-full">
+            <label class="form-label">{{ payment_form.method.label }} *</label>
+            {% for radio in payment_form.method %}
+              <label class="mfa-method-option payment-option">{{ radio.tag }} <span>{{ radio.choice_label }}</span></label>
+            {% endfor %}
+            {% for error in payment_form.method.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+          </div>
+          {% for field in payment_form %}
+            {% if field.name != 'method' %}
+              <div class="form-group {% if field.name == 'reference' %}form-group-full{% endif %}">
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="form-help">{{ field.help_text }}</small>{% endif %}
+                {% for error in field.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block mt-4">
+          {% include 'store/partials/icon.html' with name='shield' %} Place Order &bull; ${{ grand_total }}
+        </button>
+      </div>
+
+      <aside class="cart-summary-card">
+        <h3>Your Order ({{ cart_items|length }})</h3>
+        <div class="checkout-items-list">
+          {% for item in cart_items %}
+            <div class="checkout-item">
+              <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+              <div class="checkout-item-text">
+                <strong>{{ item.product.name|truncatechars:30 }}</strong>
+                <span>Qty: {{ item.quantity }} &times; ${{ item.product.price }}</span>
+              </div>
+              <span class="checkout-item-price">${{ item.total_price }}</span>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span>${{ subtotal }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span>{% if shipping_cost == 0 %}<span class="text-success">FREE</span>{% else %}${{ shipping_cost }}{% endif %}</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span>${{ grand_total }}</span>
+        </div>
+        <p class="shipping-hint">Payment by bank transfer or Telebirr. Free shipping on orders over $100.</p>
+      </aside>
+    </form>
+  </div>
+{% endblock %}
+
+{% block extra_scripts %}
+  <script>
+    document.getElementById('use-my-location')?.addEventListener('click', function () {
+      const button = this;
+      if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser. Please describe your location manually.');
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Locating...';
+      navigator.geolocation.getCurrentPosition(
+        function (position) {
+          document.getElementById('id_latitude').value = position.coords.latitude.toFixed(6);
+          document.getElementById('id_longitude').value = position.coords.longitude.toFixed(6);
+          if (!document.getElementById('id_location').value) {
+            document.getElementById('id_location').value =
+              'GPS: ' + position.coords.latitude.toFixed(6) + ', ' + position.coords.longitude.toFixed(6);
+          }
+          button.disabled = false;
+          button.textContent = 'Location captured';
+        },
+        function () {
+          button.disabled = false;
+          button.textContent = 'Use my current location';
+          alert('Could not get your location. Please enter your delivery location manually.');
+        }
+      );
+    });
+  </script>
+{% endblock %}

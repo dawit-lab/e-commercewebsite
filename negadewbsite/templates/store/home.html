@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+  <!-- Hero section -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <span class="hero-eyebrow">{% include 'store/partials/icon.html' with name='sparkles' %} Authentic goods, curated for you</span>
+        <h1>Everything you love, all in one <span class="text-highlight">Negade</span></h1>
+        <p class="hero-lead">Discover freshly roasted Ethiopian coffee, handwoven cotton clothing, artisan leather goods, modern electronics, and more — delivered straight to your door.</p>
+        <div class="hero-actions">
+          <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">
+            Shop All Products {% include 'store/partials/icon.html' with name='arrow-right' %}
+          </a>
+          <a href="{% url 'product_list' %}?featured=1" class="btn btn-light btn-lg">Explore Featured</a>
+        </div>
+        <div class="hero-popular-searches">
+          <span>Popular searches:</span>
+          <a href="{% url 'product_list' %}?q=coffee">Coffee</a>
+          <a href="{% url 'product_list' %}?q=shemma">Shemma</a>
+          <a href="{% url 'product_list' %}?q=leather">Leather Bag</a>
+          <a href="{% url 'product_list' %}?q=headphones">Headphones</a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-image-card hero-image-main">
+          <img src="{% static 'images/products/coffee.svg' %}" alt="Yirgacheffe Coffee">
+        </div>
+        <div class="hero-image-card hero-image-top">
+          <img src="{% static 'images/products/headphones.svg' %}" alt="Headphones">
+        </div>
+        <div class="hero-image-card hero-image-bottom">
+          <img src="{% static 'images/products/shemma.svg' %}" alt="Traditional Shemma">
+        </div>
+        <div class="hero-floating-tag">
+          <strong>{{ total_products }}+</strong>
+          <span>Curated products</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust badges -->
+  <section class="perks-section">
+    <div class="container perks-grid">
+      <div class="perk-item">
+        <div class="perk-icon">{% include 'store/partials/icon.html' with name='truck' %}</div>
+        <div><strong>Free Shipping</strong><span>On all orders over $100</span></div>
+      </div>
+      <div class="perk-item">
+        <div class="perk-icon">{% include 'store/partials/icon.html' with name='shield' %}</div>
+        <div><strong>Secure Checkout</strong><span>Your data stays protected</span></div>
+      </div>
+      <div class="perk-item">
+        <div class="perk-icon">{% include 'store/partials/icon.html' with name='refresh' %}</div>
+        <div><strong>30-Day Returns</strong><span>Hassle-free money back</span></div>
+      </div>
+      <div class="perk-item">
+        <div class="perk-icon">{% include 'store/partials/icon.html' with name='headset' %}</div>
+        <div><strong>24/7 Support</strong><span>We're here to help you</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Category navigation grid -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Shop by Category</h2>
+          <p class="section-subtitle">Browse our departments and find exactly what you're looking for</p>
+        </div>
+        <a href="{% url 'product_list' %}" class="section-link">View all {% include 'store/partials/icon.html' with name='arrow-right' %}</a>
+      </div>
+      <div class="category-grid">
+        {% for category in home_categories %}
+          <a href="{{ category.get_absolute_url }}" class="category-card">
+            <div class="category-icon-box">
+              {% include 'store/partials/category_icon.html' with icon=category.icon %}
+            </div>
+            <div class="category-card-text">
+              <h3>{{ category.name }}</h3>
+              <p>{{ category.description|truncatewords:10 }}</p>
+              <span class="category-card-link">Shop now {% include 'store/partials/icon.html' with name='arrow-right' %}</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured products -->
+  <section class="section section-tinted">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Hand-picked favorites</span>
+          <h2 class="section-title">Featured Products</h2>
+        </div>
+        <a href="{% url 'product_list' %}?featured=1" class="section-link">See all featured {% include 'store/partials/icon.html' with name='arrow-right' %}</a>
+      </div>
+      <div class="product-grid">
+        {% for product in featured_products %}
+          {% include 'store/partials/product_card.html' with product=product %}
+        {% empty %}
+          <p class="empty-message">No featured products yet. Check back soon!</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Promo banner -->
+  <section class="section">
+    <div class="container">
+      <div class="promo-banner">
+        <div class="promo-text">
+          <span class="promo-eyebrow">Special Offer</span>
+          <h2>Brew the perfect cup at home</h2>
+          <p>Shop single-origin Ethiopian coffees, traditional jebena pots, and authentic berbere spices. Save up to 20% on selected bundles.</p>
+          <a href="{% url 'category_detail' slug='coffee-spices' %}" class="btn btn-light">Shop Coffee & Spices {% include 'store/partials/icon.html' with name='arrow-right' %}</a>
+        </div>
+        <div class="promo-image">
+          <img src="{% static 'images/products/jebena.svg' %}" alt="Jebena Coffee Set">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- New arrivals / Popular products -->
+  <section class="section section-tinted">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Fresh on the shelves</span>
+          <h2 class="section-title">Latest Arrivals</h2>
+        </div>
+        <a href="{% url 'product_list' %}?sort=newest" class="section-link">Browse catalog {% include 'store/partials/icon.html' with name='arrow-right' %}</a>
+      </div>
+      <div class="product-grid">
+        {% for product in new_arrivals %}
+          {% include 'store/partials/product_card.html' with product=product %}
+        {% empty %}
+          <p class="empty-message">Products coming soon.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Account CTA -->
+  {% if not user.is_authenticated %}
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <div>
+            <h3>Create your free Negade account</h3>
+            <p>Save your cart, check out faster, and track all your orders in one place.</p>
+          </div>
+          <div class="cta-actions">
+            <a href="{% url 'register' %}" class="btn btn-primary">Sign Up Free</a>
+            <a href="{% url 'login' %}" class="btn btn-outline">Log In</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}
