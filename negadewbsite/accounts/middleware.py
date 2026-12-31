@@ -11,6 +11,8 @@ from .security import get_client_ip, is_ip_blocked, log_security_event
 
 MFA_EXEMPT_URL_NAMES = frozenset({
     'login',
+    'login_short',
+    'admin_login',
     'logout',
     'mfa_setup',
     'mfa_setup_confirm',

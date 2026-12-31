@@ -1,0 +1,51 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Notifications | Negade Admin{% endblock %}
+{% block header_title %}Notifications{% endblock %}
+
+{% block content %}
+  <div class="admin-page-head">
+    <div>
+      <h1>Notifications</h1>
+      <p class="admin-subtitle">Review in-app notifications and broadcast a message to users.</p>
+    </div>
+  </div>
+
+  <div class="admin-grid-two">
+    <section class="admin-card">
+      <div class="admin-card-head"><h2>Recent notifications</h2></div>
+      {% if notifications %}
+        <div class="admin-list">
+          {% for notice in notifications %}
+            <div class="admin-list-row">
+              <div>
+                <strong>{{ notice.title }}</strong>
+                <div class="admin-row-meta">{{ notice.recipient.username }} &middot; {{ notice.get_category_display }} &middot; {{ notice.created_at|date:'Y-m-d H:i' }}</div>
+                <div class="admin-row-meta">{{ notice.message|truncatewords:25 }}</div>
+              </div>
+              {% if not notice.is_read %}<span class="admin-tag">Unread</span>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="admin-empty">No notifications yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-card-head"><h2>Send a notification</h2></div>
+      <form method="post" class="admin-form">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="admin-form-group">
+            <label for="{{ field.id_for_label }}" class="admin-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<small class="admin-row-meta">{{ field.help_text }}</small>{% endif %}
+            {% for error in field.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-sm">Send notification</button>
+      </form>
+    </section>
+  </div>
+{% endblock %}

@@ -49,6 +49,14 @@ def _safe_next(request):
     return ''
 
 
+def _is_admin_target(url):
+    return bool(url) and (url.startswith('/admin/') or url.startswith('/django-admin/'))
+
+
+def _auth_base_template(request):
+    return 'admin/base_auth.html' if _is_admin_target(_safe_next(request)) else 'base.html'
+
+
 def _complete_mfa(request):
     request.session['mfa_verified'] = True
     request.session.pop('mfa_setup_method', None)
@@ -87,28 +95,38 @@ def _qr_svg(uri):
     return buffer.getvalue().decode('utf-8')
 
 
-def login_view(request):
+def login_view(request, admin_mode=False):
     """Password + CAPTCHA step; every successful login must then complete MFA."""
+    target = _safe_next(request)
+    if admin_mode and not target:
+        target = '/admin/'
     if request.user.is_authenticated and request.session.get('mfa_verified'):
-        return redirect(_safe_next(request) or 'home')
+        return redirect(target or 'home')
 
     form = StyledAuthenticationForm(request, data=request.POST or None)
     if request.method == 'POST':
         username = request.POST.get('username', '')[:150]
         if form.is_valid():
             user = form.get_user()
-            record_successful_auth(request, username=user.username, user=user)
-            login(request, user)
-            request.session['mfa_verified'] = False
-            request.session['mfa_next'] = _safe_next(request)
+            if admin_mode and not (user.is_superuser or user.is_staff):
+                form.add_error(None, 'This sign-in page is restricted to administrators.')
+                record_failed_auth(
+                    request, username=username, event_type='login_failed',
+                    details=f'Non-admin attempted admin login as {username}',
+                )
+            else:
+                record_successful_auth(request, username=user.username, user=user)
+                login(request, user)
+                request.session['mfa_verified'] = False
+                request.session['mfa_next'] = target
 
-            profile, _ = MfaProfile.objects.get_or_create(user=user)
-            if not profile.is_enabled:
-                messages.info(request, 'Set up multi-factor authentication to secure your account.')
-                return redirect('mfa_setup')
-            if profile.method == 'email':
-                _issue_email_challenge(user, 'login')
-            return redirect('mfa_verify')
+                profile, _ = MfaProfile.objects.get_or_create(user=user)
+                if not profile.is_enabled:
+                    messages.info(request, 'Set up multi-factor authentication to secure your account.')
+                    return redirect('mfa_setup')
+                if profile.method == 'email':
+                    _issue_email_challenge(user, 'login')
+                return redirect('mfa_verify')
 
         event_type = 'captcha_failed' if 'captcha' in form.errors else 'login_failed'
         record_failed_auth(
@@ -116,10 +134,17 @@ def login_view(request):
             details=f'Failed login for {username or "unknown user"}',
         )
 
-    return render(request, 'registration/login.html', {
+    template = 'admin/login.html' if (admin_mode or _is_admin_target(target)) else 'registration/login.html'
+    return render(request, template, {
         'form': form,
-        'next': _safe_next(request),
+        'next': target,
+        'base_template': _auth_base_template(request),
     })
+
+
+def admin_login_view(request):
+    """Dedicated administrator sign-in page with its own interface."""
+    return login_view(request, admin_mode=True)
 
 
 @login_required
@@ -147,6 +172,7 @@ def mfa_setup(request):
     return render(request, 'accounts/mfa_setup.html', {
         'form': form,
         'profile': profile,
+        'base_template': _auth_base_template(request),
     })
 
 
@@ -202,6 +228,7 @@ def mfa_setup_confirm(request):
         'qr_svg': _qr_svg(otpauth_uri) if otpauth_uri else None,
         'challenge': challenge,
         'user_email': request.user.email,
+        'base_template': _auth_base_template(request),
     })
 
 
@@ -242,6 +269,7 @@ def mfa_verify(request):
         'method': profile.method,
         'challenge': challenge,
         'user_email': request.user.email,
+        'base_template': _auth_base_template(request),
     })
 
 
@@ -400,6 +428,9 @@ def security_unblock_ip(request):
     if ip:
         unblock_ip(ip, request=request, username=request.user.username)
         messages.success(request, f'{ip} has been removed from the blacklist.')
+    next_url = request.POST.get('next', '')
+    if next_url.startswith('/') and not next_url.startswith('//'):
+        return redirect(next_url)
     return redirect('control_panel')
 
 

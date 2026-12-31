@@ -52,9 +52,19 @@ On every start, `python manage.py bootstrap` runs:
 - creates the superuser + MFA profile only if none exists (never resets an existing admin)
 - applies `INITIAL_BLOCKED_IPS`
 
-Then sign in at `https://<your-app>.onrender.com/accounts/login/` with the admin credentials,
-complete MFA (Google Authenticator scan from the provisioning URI printed at first start, or
-the emailed code), and open `/admin/` or `/control-panel/`.
+Then sign in at `https://<your-app>.onrender.com/admin/login/` (or `/accounts/login/`,
+`/login/`) with the admin credentials, complete MFA (Google Authenticator scan from the
+provisioning URI printed at first start, or the emailed code), and open `/admin/`.
+
+## Administrator pages
+
+- `/admin/login/` — dedicated administrator sign-in page (custom UI, CAPTCHA + MFA).
+- `/admin/` — custom administrator interface with its own dashboard UI: overview stats,
+  shop approvals, payment verification, orders, products, categories, users, notifications,
+  and the security/IP blacklist.
+- `/django-admin/` — the full Django admin (all model CRUD), also routed through the
+  custom MFA-protected login.
+- `/control-panel/` — legacy administrator dashboard, kept for direct links.
 
 > **If you already have a superuser on Render** with a different password, `bootstrap` will
 > not overwrite it. Reset it with `python manage.py changepassword <username>` in the Render
@@ -104,8 +114,8 @@ stdout is captured by Render's log stream.
   `logs/security.log`. After `AUTH_FAILURE_LIMIT` (default 5) failures in
   `AUTH_FAILURE_WINDOW_MINUTES` (default 15), the IP is automatically added to `BlockedIP`
   for `AUTH_BAN_MINUTES` (default 30).
-- Manage blacklist entries in `/admin/accounts/blockedip/` or in the **Security & IP blacklist**
-  section of `/control-panel/` (unblock button). Permanent entries can also be seeded with
+- Manage blacklist entries in `/django-admin/accounts/blockedip/` or in the **Security & IP
+  blacklist** section of `/admin/` (block/unblock buttons). Permanent entries can also be seeded with
   `INITIAL_BLOCKED_IPS`.
 - `TRUST_X_FORWARDED_FOR` defaults to `true` so Render's real client IP (from
   `X-Forwarded-For`) is used instead of Render's proxy IP. Set it to `false` only if the
@@ -119,5 +129,5 @@ stdout is captured by Render's log stream.
 python manage.py migrate
 python manage.py seed_products
 python manage.py runserver
-python manage.py test          # 22 tests covering auth, MFA, CAPTCHA, blacklist, sessions
+python manage.py test          # 30 tests covering auth, MFA, CAPTCHA, blacklist, sessions, custom admin UI
 ```

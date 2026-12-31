@@ -1,0 +1,85 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Security | Negade Admin{% endblock %}
+{% block header_title %}Security Center{% endblock %}
+
+{% block content %}
+  <div class="admin-page-head">
+    <div>
+      <h1>Security &amp; IP blacklist</h1>
+      <p class="admin-subtitle">Failed logins, bad CAPTCHAs, and invalid MFA codes are logged here and in <code>logs/security.log</code>.</p>
+    </div>
+  </div>
+
+  <div class="admin-grid-two">
+    <section class="admin-card">
+      <div class="admin-card-head"><h2>Blocked IP addresses</h2></div>
+      {% if blocked_ips %}
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>IP</th><th>Reason</th><th>Scope</th><th>Hits</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for entry in blocked_ips %}
+                <tr>
+                  <td><strong>{{ entry.ip }}</strong></td>
+                  <td>{{ entry.reason|default:'Manual block' }}</td>
+                  <td>{% if entry.is_permanent %}Permanent{% else %}Until {{ entry.expires_at|date:'Y-m-d H:i' }} UTC{% endif %}</td>
+                  <td>{{ entry.hits }}</td>
+                  <td>
+                    <form method="post" action="{% url 'security_unblock_ip' %}" class="admin-inline-form">
+                      {% csrf_token %}
+                      <input type="hidden" name="ip" value="{{ entry.ip }}">
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button type="submit" class="btn btn-outline btn-sm">Unblock</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="admin-empty">No IP addresses are blocked.</p>
+      {% endif %}
+    </section>
+
+    <section class="admin-card">
+      <div class="admin-card-head"><h2>Block an IP address</h2></div>
+      <form method="post" class="admin-form">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="admin-form-group">
+            <label for="{{ field.id_for_label }}" class="admin-label">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary btn-sm">Block IP</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="admin-card mt-4">
+    <div class="admin-card-head"><h2>Recent security events</h2></div>
+    {% if events %}
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Time (UTC)</th><th>Event</th><th>IP</th><th>User</th><th>Details</th></tr></thead>
+          <tbody>
+            {% for event in events %}
+              <tr>
+                <td>{{ event.created_at|date:'Y-m-d H:i' }}</td>
+                <td>{{ event.get_event_type_display }}</td>
+                <td>{{ event.ip|default:'—' }}</td>
+                <td>{{ event.username|default:'—' }}</td>
+                <td class="admin-row-meta">{{ event.details }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="admin-empty">No security events recorded yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}

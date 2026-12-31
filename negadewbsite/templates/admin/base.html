@@ -1,0 +1,142 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Admin | Negade{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body class="admin-body">
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="ai-grid" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></symbol>
+    <symbol id="ai-shop" viewBox="0 0 24 24"><path d="M4 4h16l1 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zm2 8h12v8H6z"/></symbol>
+    <symbol id="ai-card" viewBox="0 0 24 24"><path d="M2 6h20v12H2zm2 3v2h16V9z"/></symbol>
+    <symbol id="ai-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2l2-8H6.5M9 20a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm8 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></symbol>
+    <symbol id="ai-box" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3L18.5 8 12 11.7 5.5 8z"/></symbol>
+    <symbol id="ai-tag" viewBox="0 0 24 24"><path d="M3 3h9l9 9-9 9-9-9zm6 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></symbol>
+    <symbol id="ai-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-8 9a8 8 0 0 1 16 0z"/></symbol>
+    <symbol id="ai-bell" viewBox="0 0 24 24"><path d="M12 2a6 6 0 0 0-6 6v5l-2 3h16l-2-3V8a6 6 0 0 0-6-6zm-2 17a2 2 0 0 0 4 0z"/></symbol>
+    <symbol id="ai-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5zm0 4 4 2v3c0 2.8-1.6 5.4-4 6.6-2.4-1.2-4-3.8-4-6.6V8z"/></symbol>
+    <symbol id="ai-external" viewBox="0 0 24 24"><path d="M14 3h7v7h-2V6.4l-8.3 8.3-1.4-1.4L17.6 5H14zm3 11h2v7H3V5h7v2H5v12z"/></symbol>
+    <symbol id="ai-logout" viewBox="0 0 24 24"><path d="M10 3H4v18h6v-2H6V5h4zm5 4 1.4 1.4L13.8 11H21v2h-7.2l2.6 2.6L15 17l-6-6z"/></symbol>
+    <symbol id="ai-menu" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></symbol>
+    <symbol id="ai-home" viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h6v-6h2v6h6v-9h3z"/></symbol>
+  </svg>
+
+  <div class="admin-shell">
+    <div class="admin-sidebar-backdrop" data-admin-backdrop></div>
+    <aside class="admin-sidebar" id="adminSidebar">
+      <button type="button" class="admin-sidebar-close" data-admin-close aria-label="Close menu">&times;</button>
+      <a href="{% url 'admin_ui:dashboard' %}" class="admin-sidebar-brand">
+        <span class="brand-mark">N</span>
+        <span><strong>Negade</strong><small>Admin Console</small></span>
+      </a>
+
+      <nav class="admin-nav" aria-label="Administrator navigation">
+        {% for key, label, url_name, icon in admin_nav %}
+          <a href="{% url url_name %}" class="admin-nav-link {% if admin_active == key %}active{% endif %}">
+            <svg class="admin-icon" aria-hidden="true"><use href="#ai-{{ icon }}"></use></svg>
+            <span>{{ label }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+
+      <div class="admin-sidebar-bottom">
+        <a href="{% url 'admin:index' %}" class="admin-nav-link">
+          <svg class="admin-icon" aria-hidden="true"><use href="#ai-external"></use></svg>
+          <span>Django Admin (Full CRUD)</span>
+        </a>
+        <a href="{% url 'home' %}" class="admin-nav-link">
+          <svg class="admin-icon" aria-hidden="true"><use href="#ai-home"></use></svg>
+          <span>Back to Home</span>
+        </a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="admin-nav-link admin-nav-button">
+            <svg class="admin-icon" aria-hidden="true"><use href="#ai-logout"></use></svg>
+            <span>Sign out</span>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="admin-content-wrap">
+      <header class="admin-topbar">
+        <button type="button" class="admin-menu-btn" data-admin-toggle aria-label="Toggle menu" aria-expanded="false">
+          <svg class="admin-icon" aria-hidden="true"><use href="#ai-menu"></use></svg>
+        </button>
+        <div class="admin-topbar-title">{% block header_title %}Administration{% endblock %}</div>
+        <div class="admin-topbar-user">
+          <a href="{% url 'home' %}" class="admin-home-link">
+            <svg class="admin-icon" aria-hidden="true"><use href="#ai-home"></use></svg>
+            <span>Back to Home</span>
+          </a>
+          <a href="{% url 'admin_ui:notifications' %}" class="admin-bell" title="Notifications">
+            <svg class="admin-icon" aria-hidden="true"><use href="#ai-bell"></use></svg>
+            {% if unread_notifications %}<span class="admin-bell-count">{{ unread_notifications }}</span>{% endif %}
+          </a>
+          <span class="admin-user-pill">{{ user.first_name|default:user.username }}</span>
+          <form method="post" action="{% url 'logout' %}" class="admin-topbar-logout">
+            {% csrf_token %}
+            <button type="submit" class="admin-home-link admin-logout-btn" title="Sign out">
+              <svg class="admin-icon" aria-hidden="true"><use href="#ai-logout"></use></svg>
+              <span>Sign out</span>
+            </button>
+          </form>
+        </div>
+      </header>
+
+      <main class="admin-main">
+        {% if messages %}
+          <div class="admin-messages">
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible" role="alert">
+                <span>{{ message }}</span>
+                <button type="button" class="alert-close" data-dismiss-alert aria-label="Close">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  <script>
+    (function () {
+      var toggle = document.querySelector('[data-admin-toggle]');
+      var sidebar = document.getElementById('adminSidebar');
+      var closeBtn = document.querySelector('[data-admin-close]');
+      var backdrop = document.querySelector('[data-admin-backdrop]');
+      function setAdminMenu(open) {
+        document.body.classList.toggle('admin-menu-open', open);
+        if (toggle) toggle.setAttribute('aria-expanded', String(open));
+      }
+      if (toggle && sidebar) {
+        toggle.addEventListener('click', function () {
+          setAdminMenu(!document.body.classList.contains('admin-menu-open'));
+        });
+        sidebar.querySelectorAll('a, button[type="submit"]').forEach(function (link) {
+          link.addEventListener('click', function () { setAdminMenu(false); });
+        });
+      }
+      if (closeBtn) closeBtn.addEventListener('click', function () { setAdminMenu(false); });
+      if (backdrop) backdrop.addEventListener('click', function () { setAdminMenu(false); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') setAdminMenu(false);
+      });
+      document.querySelectorAll('[data-admin-confirm]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+          if (!window.confirm(form.getAttribute('data-admin-confirm'))) {
+            event.preventDefault();
+          }
+        });
+      });
+    })();
+  </script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

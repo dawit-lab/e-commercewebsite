@@ -10,7 +10,8 @@
     </div>
 
     <div class="admin-toolbar">
-      <a href="/admin/" class="btn btn-primary">Open Full Django Admin (All CRUD)</a>
+      <a href="{% url 'admin_ui:dashboard' %}" class="btn btn-primary">Open Custom Admin Interface</a>
+      <a href="{% url 'admin:index' %}" class="btn btn-outline">Django Admin (All CRUD)</a>
       <a href="{% url 'notifications_list' %}" class="btn btn-outline">Notifications{% if unread_notifications %} ({{ unread_notifications }}){% endif %}</a>
       <a href="{% url 'order_history' %}" class="btn btn-outline">All Orders</a>
       <a href="{% url 'product_list' %}" class="btn btn-outline">All Products</a>
@@ -38,7 +39,7 @@
                 <div class="action-links mt-3">
                   <button type="submit" name="decision" value="approved" class="btn btn-primary btn-sm">Approve</button>
                   <button type="submit" name="decision" value="rejected" class="btn btn-light btn-sm danger-text">Reject</button>
-                  <a href="/admin/accounts/shop/{{ shop.id }}/change/" class="btn btn-outline btn-sm">Inspect</a>
+                  <a href="{% url 'admin:accounts_shop_change' shop.id %}" class="btn btn-outline btn-sm">Inspect</a>
                 </div>
               </form>
             </div>

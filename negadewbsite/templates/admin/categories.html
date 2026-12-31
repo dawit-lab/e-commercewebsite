@@ -1,0 +1,48 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Categories | Negade Admin{% endblock %}
+{% block header_title %}Categories{% endblock %}
+
+{% block content %}
+  <div class="admin-page-head">
+    <div>
+      <h1>Categories</h1>
+      <p class="admin-subtitle">Categories power the storefront navigation bar and filter menu.</p>
+    </div>
+    <div class="admin-head-actions">
+      <a href="{% url 'admin_ui:category_new' %}" class="btn btn-primary btn-sm">+ Add category</a>
+    </div>
+  </div>
+
+  <section class="admin-card">
+    {% if categories %}
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Name</th><th>Slug</th><th>Icon / Label</th><th>Products</th><th>Order</th><th class="text-right">Actions</th></tr></thead>
+          <tbody>
+            {% for category in categories %}
+              <tr>
+                <td><strong>{{ category.name }}</strong><small class="admin-row-meta">{{ category.description|truncatewords:12 }}</small></td>
+                <td><code>{{ category.slug }}</code></td>
+                <td>{{ category.icon|default:'—' }}</td>
+                <td>{{ category.product_count }}</td>
+                <td>{{ category.order }}</td>
+                <td class="text-right">
+                  <div class="admin-inline-form">
+                    <a href="{% url 'admin_ui:category_edit' category.pk %}" class="btn btn-outline btn-sm">Edit</a>
+                    <form method="post" action="{% url 'admin_ui:category_delete' category.pk %}" data-admin-confirm="Delete category &quot;{{ category.name }}&quot; and its products?">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-light btn-sm danger-text">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="admin-empty">No categories yet. <a href="{% url 'admin_ui:category_new' %}">Create one</a>.</p>
+    {% endif %}
+  </section>
+{% endblock %}

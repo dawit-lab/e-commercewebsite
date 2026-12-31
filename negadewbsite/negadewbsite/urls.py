@@ -12,8 +12,13 @@ from accounts import views as accounts_views
 from . import views
 
 urlpatterns = [
-    path('admin/', negade_admin_site.urls),
+    # Full Django admin stays available as a power-user CRUD fallback.
+    path('django-admin/', negade_admin_site.urls),
+    # Standalone custom admin interface and its dedicated sign-in page.
+    path('admin/login/', accounts_views.admin_login_view, name='admin_login'),
+    path('admin/', include('accounts.admin_urls')),
     path('accounts/login/', accounts_views.login_view, name='login'),
+    path('login/', accounts_views.login_view, name='login_short'),
     path('accounts/logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('captcha/', accounts_views.captcha_image, name='captcha_image'),
     path('accounts/register/', views.register, name='register'),

@@ -1,0 +1,61 @@
+{% extends 'admin/base.html' %}
+
+{% block title %}Shops & Approvals | Negade Admin{% endblock %}
+{% block header_title %}Shops & Approvals{% endblock %}
+
+{% block content %}
+  <div class="admin-page-head">
+    <div>
+      <h1>Shops &amp; approvals</h1>
+      <p class="admin-subtitle">{{ pending_count }} application{{ pending_count|pluralize }} awaiting review. Verify ID and trade licence documents before approval.</p>
+    </div>
+  </div>
+
+  <div class="admin-filters">
+    <a href="{% url 'admin_ui:shops' %}" class="admin-chip {% if not status_filter %}active{% endif %}">All ({{ shops|length }})</a>
+    {% for value, label in status_choices %}
+      <a href="{% url 'admin_ui:shops' %}?status={{ value }}" class="admin-chip {% if status_filter == value %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  <section class="admin-card">
+    {% if shops %}
+      <div class="admin-list">
+        {% for shop in shops %}
+          <div class="admin-list-row admin-list-row-block">
+            <div class="admin-list-main">
+              <div class="admin-list-title">
+                <strong>{{ shop.shop_name }}</strong>
+                <span class="status-badge status-{{ shop.status }}">{{ shop.get_status_display }}</span>
+              </div>
+              <div class="admin-row-meta">
+                Owner: {{ shop.owner.username }} ({{ shop.owner.email }}) &middot; {{ shop.city }}, {{ shop.country }} &middot; {{ shop.phone }}
+              </div>
+              <div class="admin-row-meta">
+                Documents:
+                <a href="{{ shop.id_document.url }}" target="_blank" rel="noopener">ID</a> &middot;
+                <a href="{{ shop.trade_license.url }}" target="_blank" rel="noopener">Trade licence</a>
+                {% if shop.other_document %}&middot; <a href="{{ shop.other_document.url }}" target="_blank" rel="noopener">Other</a>{% endif %}
+              </div>
+              {% if shop.review_note %}<div class="admin-row-meta">Review note: {{ shop.review_note }}</div>{% endif %}
+            </div>
+            {% if shop.status == 'pending' %}
+              <form method="post" action="{% url 'shop_review' shop.pk %}" class="admin-review-form">
+                {% csrf_token %}
+                <input type="text" name="review_note" class="admin-input" placeholder="Note to shop owner (optional)">
+                <div class="admin-inline-form mt-3">
+                  <button type="submit" name="decision" value="approved" class="btn btn-primary btn-sm">Approve</button>
+                  <button type="submit" name="decision" value="rejected" class="btn btn-light btn-sm danger-text">Reject</button>
+                </div>
+              </form>
+            {% else %}
+              <div class="admin-row-meta">Reviewed {% if shop.reviewed_by %}by {{ shop.reviewed_by.username }}{% endif %} {{ shop.reviewed_at|date:'Y-m-d H:i'|default:'' }}</div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="admin-empty">No shop applications match this filter.</p>
+    {% endif %}
+  </section>
+{% endblock %}

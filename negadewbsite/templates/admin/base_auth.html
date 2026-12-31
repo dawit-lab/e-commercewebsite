@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Negade Admin Sign In{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+</head>
+<body class="admin-auth-body">
+  <div class="admin-auth-layout">
+    <aside class="admin-auth-aside">
+      <div class="admin-auth-brand">
+        <span class="brand-mark">N</span>
+        <span class="brand-text">Negade<span class="brand-dot">.</span></span>
+      </div>
+      <div class="admin-auth-copy">
+        <span class="admin-auth-kicker">Administrator Portal</span>
+        <h1>Manage your marketplace with confidence.</h1>
+        <p>Approve shops, verify payments, fulfil orders, and monitor security from one secure dashboard.</p>
+      </div>
+      <div class="admin-auth-footnote">Protected by CAPTCHA and multi-factor authentication.</div>
+    </aside>
+    <main class="admin-auth-main">
+      {% if messages %}
+        <div class="admin-messages">
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+      <div class="admin-auth-home"><a href="{% url 'home' %}">&larr; Back to Home</a></div>
+    </main>
+  </div>
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

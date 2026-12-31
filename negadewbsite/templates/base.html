@@ -20,10 +20,10 @@
           <a href="{% url 'shop_register' %}">Register Your Shop</a>
           {% if user.is_superuser or user.is_staff %}
             <span class="topbar-divider">|</span>
-            <a href="{% url 'control_panel' %}">Admin Control Panel</a>
+            <a href="{% url 'admin_ui:dashboard' %}">Admin Interface</a>
           {% endif %}
         {% else %}
-          <a href="{% url 'login' %}">Track / My Orders</a>
+          <a href="{% url 'login' %}">Login / My Orders</a>
           <span class="topbar-divider">|</span>
           <a href="{% url 'shop_register' %}">Sell With Us</a>
         {% endif %}
@@ -109,8 +109,8 @@
               {% endif %}
               {% if user.is_superuser or user.is_staff %}
                 <div class="dropdown-divider"></div>
-                <a href="{% url 'control_panel' %}" class="dropdown-item">Admin Control Panel</a>
-                <a href="/admin/" class="dropdown-item">Full Admin (All CRUD)</a>
+                <a href="{% url 'admin_ui:dashboard' %}" class="dropdown-item">Admin Interface</a>
+                <a href="{% url 'admin:index' %}" class="dropdown-item">Django Admin (Full CRUD)</a>
               {% endif %}
               <div class="dropdown-divider"></div>
               <form method="post" action="{% url 'logout' %}" class="logout-form">
@@ -124,7 +124,7 @@
             {% include 'store/partials/icon.html' with name='user' %}
             <span class="header-action-text">
               <small>Hello, sign in</small>
-              <strong>Account</strong>
+              <strong>Login / Account</strong>
             </span>
           </a>
           <a href="{% url 'register' %}" class="btn btn-outline btn-sm header-register-btn">Register</a>
