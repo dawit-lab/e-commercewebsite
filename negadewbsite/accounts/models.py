@@ -186,3 +186,69 @@ class Notification(models.Model):
     @property
     def is_unread(self):
         return not self.is_read
+
+
+class BlockedIP(models.Model):
+    """Manual or automatic IP blacklist entry."""
+
+    ip = models.CharField(max_length=45, unique=True, db_index=True)
+    reason = models.CharField(max_length=255, blank=True)
+    is_permanent = models.BooleanField(default=False)
+    hits = models.PositiveIntegerField(default=0)
+    blocked_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    expires_at = models.DateTimeField(null=True, blank=True, db_index=True)
+
+    class Meta:
+        ordering = ['-updated_at']
+        verbose_name = 'Blocked IP'
+        verbose_name_plural = 'Blocked IPs'
+
+    def __str__(self):
+        scope = 'permanent' if self.is_permanent else f'until {self.expires_at}'
+        return f'{self.ip} ({scope})'
+
+    @property
+    def is_active(self):
+        if self.is_permanent:
+            return True
+        return self.expires_at is None or self.expires_at > timezone.now()
+
+
+class SecurityEvent(models.Model):
+    """Audit trail of authentication, CAPTCHA, and blacklist events."""
+
+    EVENT_TYPES = [
+        ('login_failed', 'Failed login'),
+        ('login_success', 'Successful login'),
+        ('register_failed', 'Failed registration'),
+        ('register_success', 'Successful registration'),
+        ('captcha_failed', 'Failed CAPTCHA'),
+        ('mfa_failed', 'Failed MFA code'),
+        ('mfa_success', 'Successful MFA code'),
+        ('rate_limited', 'Rate limit reached'),
+        ('blacklist_hit', 'Blocked IP request'),
+        ('ip_blocked', 'IP added to blacklist'),
+        ('ip_unblocked', 'IP removed from blacklist'),
+    ]
+
+    event_type = models.CharField(max_length=40, choices=EVENT_TYPES, db_index=True)
+    ip = models.CharField(max_length=45, blank=True, db_index=True)
+    username = models.CharField(max_length=150, blank=True, db_index=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='security_events',
+    )
+    path = models.CharField(max_length=255, blank=True)
+    user_agent = models.CharField(max_length=400, blank=True)
+    details = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['ip', 'event_type', 'created_at']),
+        ]
+
+    def __str__(self):
+        return f'{self.get_event_type_display()} · {self.ip or "-"} · {self.username or "-"}'

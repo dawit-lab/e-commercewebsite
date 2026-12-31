@@ -2,6 +2,8 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 
+from accounts.captcha import CaptchaField, attach_captcha
+
 from .models import Order, Payment, Product
 
 
@@ -20,23 +22,30 @@ class StyledFormMixin:
 
 
 class StyledAuthenticationForm(StyledFormMixin, AuthenticationForm):
+    captcha = CaptchaField()
+
     def __init__(self, *args, **kwargs):
+        request = kwargs.get('request') or (args[0] if args else None)
         super().__init__(*args, **kwargs)
         self.fields['username'].widget.attrs.update({'placeholder': 'Username', 'autofocus': True})
         self.fields['password'].widget.attrs.update({'placeholder': 'Password'})
         self._style_fields()
+        if request is not None:
+            attach_captcha(self, request)
 
 
 class RegisterForm(StyledFormMixin, UserCreationForm):
     email = forms.EmailField(required=True, label='Email address')
     first_name = forms.CharField(max_length=30, required=False, label='First name')
     last_name = forms.CharField(max_length=150, required=False, label='Last name')
+    captcha = CaptchaField()
 
     class Meta:
         model = User
         fields = ('username', 'first_name', 'last_name', 'email', 'password1', 'password2')
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, request=None, **kwargs):
+        self.request = request
         super().__init__(*args, **kwargs)
         placeholders = {
             'username': 'Choose a username',
@@ -49,6 +58,8 @@ class RegisterForm(StyledFormMixin, UserCreationForm):
         for name, placeholder in placeholders.items():
             self.fields[name].widget.attrs.update({'placeholder': placeholder})
         self._style_fields()
+        if request is not None:
+            attach_captcha(self, request)
 
     def save(self, commit=True):
         user = super().save(commit=False)

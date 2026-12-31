@@ -1,8 +1,13 @@
+import logging
 from urllib.parse import urlencode
 
 from django.conf import settings
+from django.db import OperationalError, ProgrammingError
+from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
 from django.urls import resolve, reverse
+
+from .security import get_client_ip, is_ip_blocked, log_security_event
 
 MFA_EXEMPT_URL_NAMES = frozenset({
     'login',
@@ -11,9 +16,49 @@ MFA_EXEMPT_URL_NAMES = frozenset({
     'mfa_setup_confirm',
     'mfa_verify',
     'mfa_resend',
+    'captcha_image',
     'health',
     'models',
 })
+
+
+class SecurityBlocklistMiddleware:
+    """Reject requests from blacklisted IPs before they reach any view."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        path = request.path
+        if path.startswith(settings.STATIC_URL) or path.startswith(settings.MEDIA_URL):
+            return self.get_response(request)
+        if any(path.rstrip('/') == exempt.rstrip('/') for exempt in settings.BLACKLIST_EXEMPT_PATHS):
+            return self.get_response(request)
+
+        try:
+            ip = get_client_ip(request)
+            blocked = is_ip_blocked(ip)
+        except (OperationalError, ProgrammingError):
+            # Fail open while migrations are still running.
+            return self.get_response(request)
+
+        if blocked:
+            log_security_event(
+                'blacklist_hit', request=request,
+                details=f'Rejected request from blacklisted IP {ip} ({blocked.reason or "blocked"})',
+                level=logging.WARNING,
+            )
+            response = HttpResponseForbidden(
+                'Access denied: this IP address has been blocked because of '
+                'too many suspicious or failed attempts. Please try again later '
+                'or contact the site administrator.'
+            )
+            if blocked.expires_at:
+                from django.utils import timezone
+                retry_after = max(1, int((blocked.expires_at - timezone.now()).total_seconds()))
+                response['Retry-After'] = str(retry_after)
+            return response
+        return self.get_response(request)
 
 
 class MfaEnforcementMiddleware:

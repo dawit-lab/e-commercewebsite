@@ -26,4 +26,5 @@ urlpatterns = [
     path('control-panel/shops/<int:pk>/review/', views.shop_review, name='shop_review'),
     path('control-panel/payments/<int:pk>/review/', views.payment_review, name='payment_review'),
     path('control-panel/orders/<int:pk>/status/', views.order_status_update, name='order_status_update'),
+    path('control-panel/security/unblock/', views.security_unblock_ip, name='security_unblock_ip'),
 ]

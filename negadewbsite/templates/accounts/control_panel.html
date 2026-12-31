@@ -116,5 +116,58 @@
         <p class="text-muted">No orders yet.</p>
       {% endif %}
     </div>
+
+    <div class="panel-card mt-4">
+      <h2 class="card-title">Security &amp; IP blacklist ({{ blocked_ip_count }} blocked)</h2>
+      <p class="text-muted">Failed logins, bad CAPTCHAs and MFA codes are logged to <code>logs/security.log</code> and the security event log. Repeated failures automatically block the IP.</p>
+      {% if blocked_ips %}
+        <div class="table-wrap">
+          <table class="order-items-table security-table">
+            <thead><tr><th>IP address</th><th>Reason</th><th>Scope</th><th>Hits</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for entry in blocked_ips %}
+                <tr>
+                  <td><strong>{{ entry.ip }}</strong></td>
+                  <td>{{ entry.reason|default:'Manual block' }}</td>
+                  <td>{% if entry.is_permanent %}Permanent{% else %}Until {{ entry.expires_at|date:'Y-m-d H:i' }} UTC{% endif %}</td>
+                  <td>{{ entry.hits }}</td>
+                  <td>
+                    <form method="post" action="{% url 'security_unblock_ip' %}" class="inline-form">
+                      {% csrf_token %}
+                      <input type="hidden" name="ip" value="{{ entry.ip }}">
+                      <button type="submit" class="btn btn-outline btn-sm">Unblock</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted">No IP addresses are currently blocked.</p>
+      {% endif %}
+
+      <h3 class="card-title mt-4">Recent security events</h3>
+      {% if recent_security_events %}
+        <div class="table-wrap">
+          <table class="order-items-table security-table">
+            <thead><tr><th>Time (UTC)</th><th>Event</th><th>IP</th><th>User</th><th>Details</th></tr></thead>
+            <tbody>
+              {% for event in recent_security_events %}
+                <tr>
+                  <td>{{ event.created_at|date:'Y-m-d H:i' }}</td>
+                  <td>{{ event.get_event_type_display }}</td>
+                  <td>{{ event.ip|default:'—' }}</td>
+                  <td>{{ event.username|default:'—' }}</td>
+                  <td class="text-muted-small">{{ event.details }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted">No security events recorded yet.</p>
+      {% endif %}
+    </div>
   </div>
 {% endblock %}

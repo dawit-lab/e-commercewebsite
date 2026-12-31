@@ -1258,3 +1258,32 @@ button { font-family: inherit; cursor: pointer; }
 .notification-card h3 { font-size: 1.02rem; margin: 8px 0 4px; }
 .notification-card p { margin: 0 0 6px; font-size: 0.92rem; }
 
+/* CAPTCHA widget (login & registration) */
+.captcha-widget { display: flex; flex-direction: column; gap: 8px; }
+.captcha-media { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.captcha-image {
+  display: block;
+  width: 180px;
+  height: 56px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f4f7f5;
+  user-select: none;
+}
+.captcha-refresh {
+  background: none;
+  border: 0;
+  padding: 4px 6px;
+  color: var(--secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.captcha-refresh:hover { text-decoration: underline; }
+.captcha-widget .form-control { width: 100%; max-width: 180px; }
+
+/* Security overview in the admin control panel */
+.security-table { font-size: 0.87rem; }
+.security-table td, .security-table th { padding: 8px 12px; }
+.text-muted-small { color: var(--text-muted); font-size: 0.82rem; }
+

@@ -5,7 +5,10 @@ from django.utils import timezone
 from django.utils.html import format_html
 
 from .admin_site import negade_admin_site
-from .models import MfaChallenge, MfaProfile, Notification, Shop, UserProfile
+from .models import (
+    BlockedIP, MfaChallenge, MfaProfile, Notification, SecurityEvent, Shop, UserProfile,
+)
+from .security import unblock_ip
 from .services import notify_shop_decision
 
 User = get_user_model()
@@ -109,3 +112,36 @@ class NotificationAdmin(admin.ModelAdmin):
     list_display = ('recipient', 'category', 'title', 'is_read', 'created_at')
     list_filter = ('category', 'is_read')
     search_fields = ('title', 'message', 'recipient__username')
+
+
+@admin.register(BlockedIP, site=negade_admin_site)
+class BlockedIPAdmin(admin.ModelAdmin):
+    list_display = ('ip', 'reason', 'is_permanent', 'is_active', 'hits', 'blocked_at', 'expires_at')
+    list_filter = ('is_permanent', 'blocked_at')
+    search_fields = ('ip', 'reason')
+    readonly_fields = ('hits', 'blocked_at', 'updated_at')
+    actions = ('unblock_selected_ips',)
+
+    @admin.action(description='Remove selected IPs from the blacklist')
+    def unblock_selected_ips(self, request, queryset):
+        count = 0
+        for entry in queryset:
+            count += unblock_ip(entry.ip, request=request, username=request.user.username)
+        self.message_user(request, f'{count} IP(s) unblocked.')
+
+
+@admin.register(SecurityEvent, site=negade_admin_site)
+class SecurityEventAdmin(admin.ModelAdmin):
+    list_display = ('created_at', 'event_type', 'ip', 'username', 'path', 'details')
+    list_filter = ('event_type', 'created_at')
+    search_fields = ('ip', 'username', 'details', 'path')
+    readonly_fields = (
+        'event_type', 'ip', 'username', 'user', 'path', 'user_agent',
+        'details', 'created_at',
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

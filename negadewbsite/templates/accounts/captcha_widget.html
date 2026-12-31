@@ -1,0 +1,7 @@
+<div class="captcha-widget">
+  <div class="captcha-media">
+    <img src="{% url 'captcha_image' %}" alt="Verification code" class="captcha-image" width="180" height="56">
+    <button type="button" class="captcha-refresh" data-captcha-refresh aria-label="Generate a new verification code">&#8635; New code</button>
+  </div>
+  {% include "django/forms/widgets/input.html" %}
+</div>

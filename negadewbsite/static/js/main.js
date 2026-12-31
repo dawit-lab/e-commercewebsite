@@ -66,6 +66,19 @@
     }, 5000);
   });
 
+  // CAPTCHA refresh button
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-captcha-refresh]');
+    if (!btn) return;
+    var widget = btn.closest('.captcha-widget');
+    var img = widget && widget.querySelector('.captcha-image');
+    var input = widget && widget.querySelector('input');
+    if (!img) return;
+    var base = img.getAttribute('src').split('?')[0];
+    img.setAttribute('src', base + '?r=' + Date.now());
+    if (input) input.value = '';
+  });
+
   // Quantity +/- steppers on product detail
   document.querySelectorAll('[data-qty-minus], [data-qty-plus]').forEach(function (btn) {
     btn.addEventListener('click', function () {

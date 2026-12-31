@@ -1,10 +1,11 @@
 from decimal import Decimal
 
 from django.contrib.auth.models import User
-from django.core import mail
+from django.core import mail, signing
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.captcha import SALT
 from accounts.mfa import generate_email_code, hash_code
 from accounts.models import MfaChallenge, MfaProfile, Notification
 
@@ -13,6 +14,15 @@ from .models import Category, Order, Payment, Product
 
 class MfaTestMixin:
     """Test helpers for MFA-protected sessions."""
+
+    def with_captcha(self, data):
+        """Request a CAPTCHA challenge and add its answer to ``data``."""
+        self.client.get(reverse('captcha_image'))
+        signed = self.client.session.get('captcha')
+        self.assertIsNotNone(signed)
+        payload = dict(data)
+        payload['captcha'] = signing.loads(signed, salt=SALT)
+        return payload
 
     def enable_email_mfa(self, user):
         profile, _ = MfaProfile.objects.get_or_create(user=user)
@@ -23,9 +33,9 @@ class MfaTestMixin:
 
     def email_mfa_login(self, user, password):
         """Complete the real two-step password + email OTP login."""
-        response = self.client.post(reverse('login'), {
+        response = self.client.post(reverse('login'), self.with_captcha({
             'username': user.username, 'password': password,
-        })
+        }))
         self.assertRedirects(response, reverse('mfa_verify'))
         challenge = MfaChallenge.objects.filter(user=user, purpose='login', is_used=False).first()
         self.assertIsNotNone(challenge)
@@ -145,15 +155,16 @@ class CartTests(StoreTestBase):
 class AuthAndCheckoutTests(StoreTestBase):
     def test_register_login_logout(self):
         # Register — MFA setup is required before any protected page is accessible
-        response = self.client.post(reverse('register'), {
+        response = self.client.post(reverse('register'), self.with_captcha({
             'username': 'testshopper',
             'email': 'shopper@example.com',
             'first_name': 'Abel',
             'last_name': 'Kebede',
             'password1': 'StrongPass123!',
             'password2': 'StrongPass123!',
-        })
-        self.assertRedirects(response, reverse('mfa_setup'))
+        }), follow=True)
+        self.assertEqual(response.redirect_chain[-1][0], reverse('mfa_setup') + '?next=%2F')
+        self.assertEqual(response.status_code, 200)
         user = User.objects.get(username='testshopper')
         self.assertEqual(user.email, 'shopper@example.com')
 
@@ -168,9 +179,9 @@ class AuthAndCheckoutTests(StoreTestBase):
         self.assertEqual(self.client.get(reverse('home')).status_code, 200)
 
         self.client.post(reverse('logout'))
-        response = self.client.post(reverse('login'), {
+        response = self.client.post(reverse('login'), self.with_captcha({
             'username': 'testshopper', 'password': 'wrong-password',
-        })
+        }))
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('mfa_verified', self.client.session)
 
@@ -190,21 +201,22 @@ class AuthAndCheckoutTests(StoreTestBase):
         self.assertContains(response, 'Telebirr')
         self.assertContains(response, 'Delivery location')
 
-        response = self.client.post(reverse('checkout'), {
-            'full_name': 'Buyer Test',
-            'email': 'buyer@example.com',
-            'phone': '+251911000000',
-            'address': 'Bole Road',
-            'city': 'Addis Ababa',
-            'location': 'Near Bole Rose Hotel, Sub-city 2',
-            'region': 'Addis Ababa',
-            'latitude': '9.032000',
-            'longitude': '38.746900',
-            'notes': 'Call on arrival',
-            'method': 'telebirr',
-            'sender_account': '+251911000000',
-            'reference': 'TB-998877',
-        })
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(reverse('checkout'), {
+                'full_name': 'Buyer Test',
+                'email': 'buyer@example.com',
+                'phone': '+251911000000',
+                'address': 'Bole Road',
+                'city': 'Addis Ababa',
+                'location': 'Near Bole Rose Hotel, Sub-city 2',
+                'region': 'Addis Ababa',
+                'latitude': '9.032000',
+                'longitude': '38.746900',
+                'notes': 'Call on arrival',
+                'method': 'telebirr',
+                'sender_account': '+251911000000',
+                'reference': 'TB-998877',
+            })
         self.assertEqual(response.status_code, 302)
 
         order = Order.objects.get(user=user)

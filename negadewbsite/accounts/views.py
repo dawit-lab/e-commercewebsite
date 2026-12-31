@@ -13,7 +13,9 @@ from django.views.decorators.http import require_POST
 from store.forms import ProductForm, StyledAuthenticationForm
 from store.models import Order, Product
 
+from .captcha import captcha_image
 from .forms import MfaCodeForm, MfaMethodForm, ShopRegistrationForm, ShopReviewForm
+from .security import record_failed_auth, record_successful_auth, unblock_ip
 from .mfa import (
     build_otpauth_uri,
     generate_email_code,
@@ -21,7 +23,9 @@ from .mfa import (
     send_mfa_email,
     verify_totp,
 )
-from .models import MfaChallenge, MfaProfile, Notification, Shop, UserProfile
+from .models import (
+    BlockedIP, MfaChallenge, MfaProfile, Notification, SecurityEvent, Shop, UserProfile,
+)
 from .services import (
     create_notification,
     get_admin_emails,
@@ -84,24 +88,33 @@ def _qr_svg(uri):
 
 
 def login_view(request):
-    """Password step; every successful login must then complete MFA."""
+    """Password + CAPTCHA step; every successful login must then complete MFA."""
     if request.user.is_authenticated and request.session.get('mfa_verified'):
         return redirect(_safe_next(request) or 'home')
 
     form = StyledAuthenticationForm(request, data=request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        user = form.get_user()
-        login(request, user)
-        request.session['mfa_verified'] = False
-        request.session['mfa_next'] = _safe_next(request)
+    if request.method == 'POST':
+        username = request.POST.get('username', '')[:150]
+        if form.is_valid():
+            user = form.get_user()
+            record_successful_auth(request, username=user.username, user=user)
+            login(request, user)
+            request.session['mfa_verified'] = False
+            request.session['mfa_next'] = _safe_next(request)
 
-        profile, _ = MfaProfile.objects.get_or_create(user=user)
-        if not profile.is_enabled:
-            messages.info(request, 'Set up multi-factor authentication to secure your account.')
-            return redirect('mfa_setup')
-        if profile.method == 'email':
-            _issue_email_challenge(user, 'login')
-        return redirect('mfa_verify')
+            profile, _ = MfaProfile.objects.get_or_create(user=user)
+            if not profile.is_enabled:
+                messages.info(request, 'Set up multi-factor authentication to secure your account.')
+                return redirect('mfa_setup')
+            if profile.method == 'email':
+                _issue_email_challenge(user, 'login')
+            return redirect('mfa_verify')
+
+        event_type = 'captcha_failed' if 'captcha' in form.errors else 'login_failed'
+        record_failed_auth(
+            request, username=username, event_type=event_type,
+            details=f'Failed login for {username or "unknown user"}',
+        )
 
     return render(request, 'registration/login.html', {
         'form': form,
@@ -169,8 +182,15 @@ def mfa_setup_confirm(request):
                 profile.totp_secret = ''
             profile.save()
             _complete_mfa(request)
+            record_successful_auth(
+                request, username=request.user.username, user=request.user, event_type='mfa_success',
+            )
             messages.success(request, 'Multi-factor authentication is now enabled on your account.')
             return redirect(_consume_next(request))
+        record_failed_auth(
+            request, username=request.user.username, user=request.user, event_type='mfa_failed',
+            details='Invalid MFA setup code',
+        )
         form.add_error('code', 'Invalid or expired verification code. Please try again.')
 
     otpauth_uri = build_otpauth_uri(request.user, profile.totp_secret) if method == 'authenticator' else None
@@ -207,7 +227,14 @@ def mfa_verify(request):
         )
         if verified:
             _complete_mfa(request)
+            record_successful_auth(
+                request, username=request.user.username, user=request.user, event_type='mfa_success',
+            )
             return redirect(_consume_next(request))
+        record_failed_auth(
+            request, username=request.user.username, user=request.user, event_type='mfa_failed',
+            details='Invalid MFA login code',
+        )
         form.add_error('code', 'That code is incorrect or expired. Request a new code if needed.')
 
     return render(request, 'accounts/mfa_verify.html', {
@@ -345,7 +372,7 @@ def notification_mark_read(request, pk):
 @login_required
 @user_passes_test(_is_admin)
 def control_panel(request):
-    """Administrator dashboard for approvals, payments, orders, and full CRUD."""
+    """Administrator dashboard for approvals, payments, orders, and security."""
     pending_shops = Shop.objects.filter(status='pending').select_related('owner')
     pending_payments = Order.objects.filter(
         payment__status='pending'
@@ -355,10 +382,25 @@ def control_panel(request):
         'pending_shops': pending_shops,
         'pending_payments': pending_payments,
         'recent_orders': recent_orders,
+        'blocked_ips': BlockedIP.objects.all()[:20],
+        'blocked_ip_count': BlockedIP.objects.count(),
+        'recent_security_events': SecurityEvent.objects.all()[:15],
         'unread_notifications': request.user.notifications.filter(is_read=False).count(),
         'admin_emails': get_admin_emails(),
         'review_form': ShopReviewForm(),
     })
+
+
+@require_POST
+@login_required
+@user_passes_test(_is_admin)
+def security_unblock_ip(request):
+    """Release an IP from the blacklist (permanent entries require explicit action)."""
+    ip = request.POST.get('ip', '').strip()
+    if ip:
+        unblock_ip(ip, request=request, username=request.user.username)
+        messages.success(request, f'{ip} has been removed from the blacklist.')
+    return redirect('control_panel')
 
 
 @require_POST
