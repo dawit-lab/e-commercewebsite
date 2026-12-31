@@ -54,7 +54,7 @@ def _is_admin_target(url):
 
 
 def _auth_base_template(request):
-    return 'admin/base_auth.html' if _is_admin_target(_safe_next(request)) else 'base.html'
+    return 'admin_ui/base_auth.html' if _is_admin_target(_safe_next(request)) else 'base.html'
 
 
 def _complete_mfa(request):
@@ -134,7 +134,7 @@ def login_view(request, admin_mode=False):
             details=f'Failed login for {username or "unknown user"}',
         )
 
-    template = 'admin/login.html' if (admin_mode or _is_admin_target(target)) else 'registration/login.html'
+    template = 'admin_ui/login.html' if (admin_mode or _is_admin_target(target)) else 'registration/login.html'
     return render(request, template, {
         'form': form,
         'next': target,

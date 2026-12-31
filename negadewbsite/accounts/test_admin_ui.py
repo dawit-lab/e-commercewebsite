@@ -29,7 +29,7 @@ class CustomAdminUiTests(TestCase):
     def test_dedicated_admin_login_uses_custom_interface(self):
         response = self.client.get('/admin/login/')
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'admin/login.html')
+        self.assertTemplateUsed(response, 'admin_ui/login.html')
         self.assertContains(response, 'Administrator sign in')
         self.assertContains(response, '/static/css/admin.css')
         self.assertContains(response, '/captcha/')
@@ -79,17 +79,33 @@ class CustomAdminUiTests(TestCase):
         ]:
             response = self.client.get(path)
             self.assertEqual(response.status_code, 200, path)
-            self.assertTemplateUsed(response, 'admin/base.html')
+            self.assertTemplateUsed(response, 'admin_ui/base.html')
             self.assertContains(response, 'admin-sidebar')
 
     def test_admin_pages_include_back_to_home_link(self):
         self._verified_admin()
-        for path in ['/admin/', '/admin/orders/', '/django-admin/']:
+        for path in ['/admin/', '/admin/orders/']:
             response = self.client.get(path)
             self.assertEqual(response.status_code, 200, path)
             self.assertContains(response, 'admin-home-link', msg_prefix=path)
             self.assertContains(response, 'Back to Home', msg_prefix=path)
             self.assertContains(response, f'href="{reverse("home")}"', msg_prefix=path)
+
+    def test_django_admin_full_crud_uses_original_django_templates(self):
+        """Full CRUD stays on Django's stock admin interface, not the custom shell."""
+        self._verified_admin()
+        for path in [
+            '/django-admin/',
+            '/django-admin/store/product/',
+            '/django-admin/store/product/add/',
+            '/django-admin/accounts/shop/',
+        ]:
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200, path)
+            self.assertTemplateUsed(response, 'admin/base_site.html')
+            self.assertNotContains(response, 'admin-sidebar', msg_prefix=path)
+            self.assertNotContains(response, '/static/css/admin.css', msg_prefix=path)
+            self.assertContains(response, 'Negade Django Admin', msg_prefix=path)
 
     def test_admin_pages_include_mobile_logout_and_closable_sidebar(self):
         self._verified_admin()

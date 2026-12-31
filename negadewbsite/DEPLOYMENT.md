@@ -62,8 +62,8 @@ provisioning URI printed at first start, or the emailed code), and open `/admin/
 - `/admin/` — custom administrator interface with its own dashboard UI: overview stats,
   shop approvals, payment verification, orders, products, categories, users, notifications,
   and the security/IP blacklist.
-- `/django-admin/` — the full Django admin (all model CRUD), also routed through the
-  custom MFA-protected login.
+- `/django-admin/` — Django's original full admin interface (all model CRUD, stock
+  Django templates and styling), reached through the custom MFA-protected login.
 - `/control-panel/` — legacy administrator dashboard, kept for direct links.
 
 > **If you already have a superuser on Render** with a different password, `bootstrap` will

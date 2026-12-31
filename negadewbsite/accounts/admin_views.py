@@ -46,7 +46,7 @@ def _admin_render(request, template, active, **extra):
         'unread_notifications': request.user.notifications.filter(is_read=False).count(),
     }
     context.update(extra)
-    return render(request, f'admin/{template}', context)
+    return render(request, f'admin_ui/{template}', context)
 
 
 def _admin_required(view):
